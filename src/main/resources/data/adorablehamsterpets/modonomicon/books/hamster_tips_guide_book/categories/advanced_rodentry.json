@@ -1,0 +1,7 @@
+{
+  "name": "book.adorablehamsterpets.category.advanced_rodentry",
+  "description": "book.adorablehamsterpets.category.advanced_rodentry.desc",
+  "icon": "adorablehamsterpets:hamster_bedding",
+  "sort_number": 3,
+  "display_mode": "index"
+}

@@ -128,6 +128,11 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(ModItems.MUSIC_DISC_CHEESE.get(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(ModItems.MUSIC_DISC_BLUE_CHEESE.get(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(ModItems.MUSIC_DISC_PARMESAN.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(ModItems.MUSIC_DISC_ACORN.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(ModItems.ACORN_FLUTE_LUSH.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(ModItems.ACORN_RING.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(ModItems.ACORN_FLUTE_EMBER.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(ModItems.ACORN_FLUTE_HARMONY.get(), ModelTemplates.FLAT_ITEM);
 
         // --- 3. Food & Crops ---
         itemModelGenerator.generateFlatItem(ModItems.CHEESE.get(), ModelTemplates.FLAT_ITEM);

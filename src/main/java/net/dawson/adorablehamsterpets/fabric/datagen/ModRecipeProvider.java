@@ -7,6 +7,8 @@ import net.dawson.adorablehamsterpets.item.ModItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -18,6 +20,7 @@ import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -81,10 +84,22 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .save(exporter, recipeKey(RecipeProvider.getItemName(template) + "_duplication"));
     }
 
+    private void offerAcornFluteRecipe(RecipeProvider recipes, RecipeOutput exporter,
+                                      Item result, String id, String middle) {
+        ShapedRecipeBuilder builder = recipes.shaped(RecipeCategory.MISC, result)
+                .pattern("AAA").pattern(middle).pattern("AAA")
+                .define('A', ModItems.ACORN_SHARD.get()).define('S', Items.STRING)
+                .group("acorn_flute")
+                .unlockedBy("has_acorn_shard", recipes.has(ModItems.ACORN_SHARD.get()));
+        if (middle.indexOf('P') >= 0) builder.define('P', Items.PITCHER_PLANT);
+        if (middle.indexOf('T') >= 0) builder.define('T', Items.TORCHFLOWER);
+        builder.save(exporter, recipeKey(id));
+    }
+
     // --- 3. Public Methods ---
     @Override
-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        return new RecipeProvider(registries, output) {
+    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+        return new RecipeProvider(recipeOutput, advancementOutput) {
             @Override
             public void buildRecipes() {
                 ModRecipeProvider.this.generate(this, output);
@@ -95,11 +110,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     private void generate(RecipeProvider recipes, RecipeOutput recipeExporter) {
         // --- Smelting Recipes ---
         // Smelting Green Beans to Steamed Green Beans
-        recipes.oreSmelting(List.of(ModItems.GREEN_BEANS.get()), RecipeCategory.FOOD, CookingBookCategory.FOOD, ModItems.STEAMED_GREEN_BEANS.get(),
-                0.35f, 200, "steamed_green_beans");
+        TagKey<Item> greenBeans = TagKey.create(Registries.ITEM,
+                Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "green_beans"));
+        SimpleCookingRecipeBuilder.smelting(recipes.tag(greenBeans), RecipeCategory.FOOD, CookingBookCategory.FOOD,
+                        ModItems.STEAMED_GREEN_BEANS.get(), 0.35f, 200)
+                .group("steamed_green_beans")
+                .unlockedBy("has_green_beans", recipes.has(greenBeans))
+                .save(recipeExporter, recipeKey("steamed_green_beans_from_smelting_green_beans"));
 
         // Smoking Green Beans to Steamed Green Beans
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.GREEN_BEANS.get()), RecipeCategory.FOOD, ModItems.STEAMED_GREEN_BEANS.get(), 0.35f, 100)
+        SimpleCookingRecipeBuilder.smoking(recipes.tag(greenBeans), RecipeCategory.FOOD, ModItems.STEAMED_GREEN_BEANS.get(), 0.35f, 100)
                 .group("steamed_green_beans")
                 .unlockedBy("has_green_beans", recipes.has(ModItems.GREEN_BEANS.get()))
                 .save(recipeExporter, recipeKey("steamed_green_beans_from_smoking_green_beans"));
@@ -122,11 +142,11 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // offerHamsterBedRecipe(recipeExporter, Items.PALE_OAK_PLANKS, WoodVariant.PALE_OAK); // TODO: add pale oak when porting to 1.21.5
 
         // Hamster Food Mix
-        recipes.shaped(RecipeCategory.FOOD, ModItems.HAMSTER_FOOD_MIX.get(), 1)
+        recipes.shaped(RecipeCategory.FOOD, ModItems.HAMSTER_FOOD_MIX.get(), 4)
                 .pattern("SSS")
                 .pattern("PCP")
                 .pattern("WWW")
-                .define('S', ModItems.SUNFLOWER_SEEDS.get())
+                .define('S', TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "sunflower_seeds")))
                 .define('P', Items.PUMPKIN_SEEDS)
                 .define('C', Items.CARROT)
                 .define('W', Items.WHEAT_SEEDS)
@@ -200,6 +220,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy("has_acorn_hat", recipes.has(ModItems.ACORN_HAT.get()))
                 .unlockedBy("has_acorn_shard", recipes.has(ModItems.ACORN_SHARD.get()))
                 .save(recipeExporter, recipeKey("hamster_armor_acorn"));
+
+        offerAcornFluteRecipe(recipes, recipeExporter, ModItems.ACORN_FLUTE_LUSH.get(), "acorn_flute_lush", "PSP");
+        offerAcornFluteRecipe(recipes, recipeExporter, ModItems.ACORN_FLUTE_EMBER.get(), "acorn_flute_ember", "TST");
+        offerAcornFluteRecipe(recipes, recipeExporter, ModItems.ACORN_FLUTE_HARMONY.get(), "acorn_flute_harmony", "PST");
+        offerAcornFluteRecipe(recipes, recipeExporter, ModItems.ACORN_FLUTE_HARMONY.get(), "acorn_flute_harmony_mirrored", "TSP");
+        recipes.shaped(RecipeCategory.MISC, ModItems.ACORN_RING.get(), 2)
+                .pattern(" C ").pattern("CHC").pattern(" C ")
+                .define('C', Items.COPPER_INGOT).define('H', ModItems.ACORN_HAT.get())
+                .unlockedBy("has_acorn_hat", recipes.has(ModItems.ACORN_HAT.get()))
+                .save(recipeExporter);
 
         // Smithing Upgrades
         offerHamsterArmorUpgrade(recipes, recipeExporter, ModItems.HAMSTER_ARMOR_TRIM_SMITHING_TEMPLATE_IRON.get(), Items.IRON_INGOT, ModItems.HAMSTER_ARMOR_IRON.get());

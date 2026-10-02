@@ -3,6 +3,8 @@ package net.dawson.adorablehamsterpets.event;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.event.api.v2.OnUpdateServerListener;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
+import net.dawson.adorablehamsterpets.util.AcornRingUtil;
+import net.dawson.adorablehamsterpets.util.PetOwnershipUtil;
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.block.custom.HamsterBedBlock;
 import net.dawson.adorablehamsterpets.block.entity.HamsterBedBlockEntity;
@@ -13,8 +15,6 @@ import net.dawson.adorablehamsterpets.entity.custom.HamsterBlockHiderEntity;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterTreeSearcherEntity;
 import net.dawson.adorablehamsterpets.entity.custom.genetics.HamsterPaletteManager;
-import net.dawson.adorablehamsterpets.item.ModItems;
-import net.dawson.adorablehamsterpets.mixin.accessor.SlotAccessor;
 import net.dawson.adorablehamsterpets.util.ParticleEffectsUtil;
 import net.dawson.adorablehamsterpets.util.TreeHeistUtil;
 import net.dawson.adorablehamsterpets.world.ModWorldGeneration;
@@ -25,13 +25,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -41,20 +39,15 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import vazkii.patchouli.api.PatchouliAPI;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -64,8 +57,6 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 
 import java.lang.reflect.Method;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -97,6 +88,9 @@ public class AHPCommonEvents {
 
         UseItemCallback.EVENT.register(AHPCommonEvents::onRightClickItem);
         ServerTickEvents.END_SERVER_TICK.register(HamsterSpawnCommandUtil::onServerTick);
+        ServerTickEvents.END_SERVER_TICK.register(AcornRingUtil::onServerTick);
+        ServerTickEvents.END_SERVER_TICK.register(net.dawson.adorablehamsterpets.flute.FlutePerformanceManager::onServerTick);
+        ServerTickEvents.END_SERVER_TICK.register(net.dawson.adorablehamsterpets.world.gen.CaveHamsterSpawner::onServerTick);
 
         // Trigger the genetics report on headless servers
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -128,30 +122,10 @@ public class AHPCommonEvents {
             HamsterAbstractHiddenEntity occupant = HamsterAbstractHiddenEntity.getOccupant(world, pos);
             if (occupant instanceof HamsterBlockHiderEntity hider && hider.isOwnedBy(player)) {
                 hider.finishHiding(true, player);
-                player.swing(hand, true);
+                player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 return InteractionResult.SUCCESS;
             }
             // Allow non-owners normal interaction
-        }
-
-        // --- Lectern Intercept ---
-        // Intercept the read action and route it through the Patchouli API
-        if (state.is(Blocks.LECTERN) && state.getValue(LecternBlock.HAS_BOOK)) {
-            // Let sneaking players take book out normally
-            if (!player.isShiftKeyDown()) {
-                BlockEntity be = world.getBlockEntity(pos);
-                if (be instanceof LecternBlockEntity lectern) {
-                    ItemStack bookStack = lectern.getBook();
-
-                    if (bookStack.is(ModItems.HAMSTER_GUIDE_BOOK.get())) {
-                        if (!world.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-                            PatchouliAPI.get().openBookGUI(serverPlayer, Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "hamster_tips_guide_book"));
-                        }
-                        // Interrupt to avoid vanilla written book UI
-                        return InteractionResult.SUCCESS;
-                    }
-                }
-            }
         }
 
         // --- Hamster Bed Unlink ---
@@ -217,7 +191,7 @@ public class AHPCommonEvents {
             HamsterAbstractHiddenEntity occupant = HamsterAbstractHiddenEntity.getOccupant(world, pos);
             if (occupant instanceof HamsterBlockHiderEntity hider && hider.isOwnedBy(player)) {
                 hider.finishHiding(true, player);
-                player.swing(hand, true);
+                player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 return InteractionResult.SUCCESS;
             }
             // Allow non-owners to break block normally
@@ -261,33 +235,6 @@ public class AHPCommonEvents {
     }
 
     /**
-     * An event listener that fires whenever a player opens any menu (inventory, chest, etc.).
-     * It scans all unique inventories within the menu and upgrades any outdated guide books.
-     *
-     * @param player The player opening the menu.
-     * @param menu   The menu being opened.
-     */
-    public static void onOpenMenu(Player player, AbstractContainerMenu menu) {
-        if (player.level().isClientSide()) {
-            return;
-        }
-
-        // Use a set to avoid scanning the same inventory multiple times
-        Set<Container> inventories = new HashSet<>();
-        for (Slot slot : menu.slots) {
-            Container inv = ((SlotAccessor) slot).adorablehamsterpets$getInventory();
-            if (inv != null) {
-                inventories.add(inv);
-            }
-        }
-
-        // Run the upgrade logic on each unique inventory found
-        for (Container inv : inventories) {
-            AdorableHamsterPets.replaceOldBooksInInventory(inv);
-        }
-    }
-
-    /**
      * An event listener that fires just before a living entity takes damage.
      * Prevents friendly fire between pets that share the same owner — including our
      * hamsters and vanilla pets (wolves, cats, parrots, horses, etc). Works cross-loader
@@ -306,6 +253,13 @@ public class AHPCommonEvents {
         Entity direct = source.getDirectEntity();
         Entity attacker = source.getEntity();
 
+        // Ring restraint covers direct normal attacks only, not projectiles or hazards.
+        if (attacker instanceof Player player
+                && direct == player
+				&& AcornRingUtil.blocksDirectPlayerAttack(player, victim)) {
+            return false;
+        }
+
         HamsterEntity hamster = null;
         if (direct instanceof HamsterEntity h && h.isTame()) {
             hamster = h;
@@ -313,28 +267,29 @@ public class AHPCommonEvents {
             hamster = h;
         }
 
-        // --- Hamster To Pet Protection ---
+        // Preserve the existing same-owner friendly-fire exclusions involving hamsters.
         if (hamster != null) {
-            LivingEntity hamsterOwner = hamster.getOwner();
-            LivingEntity victimOwner = getPetOwner(victim);
-
-            if (hamsterOwner != null && victimOwner != null) {
-                if (sameOwner(hamsterOwner, victimOwner)) {
-                    return false;
-                }
+            UUID hamsterOwnerUuid = PetOwnershipUtil.resolveOwnerUuid(hamster);
+            UUID victimOwnerUuid = PetOwnershipUtil.resolveOwnerUuid(victim);
+            if (hamsterOwnerUuid != null && hamsterOwnerUuid.equals(victimOwnerUuid)) {
+                return false;
             }
         }
 
-        // --- Pet To Hamster Protection ---
         if (victim instanceof HamsterEntity victimHamster && victimHamster.isTame()) {
-            LivingEntity victimOwner = victimHamster.getOwner();
-            LivingEntity attackerOwner = (attacker instanceof LivingEntity leAttacker) ? getPetOwner(leAttacker) : null;
-
-            if (victimOwner != null && attackerOwner != null) {
-                if (sameOwner(victimOwner, attackerOwner)) {
-                    return false;
-                }
+            UUID victimOwnerUuid = PetOwnershipUtil.resolveOwnerUuid(victimHamster);
+            UUID attackerOwnerUuid = attacker instanceof LivingEntity livingAttacker
+                    ? PetOwnershipUtil.resolveOwnerUuid(livingAttacker)
+                    : null;
+            if (victimOwnerUuid != null && victimOwnerUuid.equals(attackerOwnerUuid)) {
+                return false;
             }
+        }
+
+        // Last-resort guard for owned-pet AI and projectiles that bypass normal target state.
+		LivingEntity responsiblePet = AcornRingUtil.responsiblePet(attacker);
+		if (responsiblePet != null && AcornRingUtil.protects(responsiblePet, victim)) {
+            return false;
         }
 
         return true;

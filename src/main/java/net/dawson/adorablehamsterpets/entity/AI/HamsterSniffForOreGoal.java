@@ -107,7 +107,7 @@ public class HamsterSniffForOreGoal extends Goal {
             return false;
         }
 
-        if (this.hamster.isOrderedToSit() || this.hamster.isSleeping() || this.hamster.isKnockedOut() || this.hamster.isFrozenMovement() || this.hamster.isSulking()) {
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)) {
             return false;
         }
 
@@ -141,7 +141,7 @@ public class HamsterSniffForOreGoal extends Goal {
         }
 
         // Interruptions
-        if (this.hamster.isOrderedToSit() || this.hamster.isSleeping() || this.hamster.isKnockedOut() || this.hamster.isSulking()) {
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)) {
             return false;
         }
 
@@ -278,7 +278,7 @@ public class HamsterSniffForOreGoal extends Goal {
         List<BlockPos> buriedSulkingOres = new ArrayList<>();
         int radius = Configs.AHP_MAIN.diamondSeekRadius.get();
 
-        for (BlockPos pos : BlockPos.withinManhattan(this.hamster.blockPosition(), radius, radius, radius)) {
+        for (BlockPos pos : BlockPos.withinBoxByManhattanDistance(this.hamster.blockPosition(), radius, radius, radius)) {
             BlockState state = this.world.getBlockState(pos);
 
             if (ConfigDataCache.isCelebrationOre(state)) {

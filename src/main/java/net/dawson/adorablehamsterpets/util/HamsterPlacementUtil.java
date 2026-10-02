@@ -20,6 +20,9 @@ import java.util.Set;
  * bed exiting, and anti-suffocation mechanics.
  */
 public class HamsterPlacementUtil {
+    private static final int DROWNING_COLUMN_RADIUS = 1;
+    private static final int DROWNING_RING_RADIUS = 4;
+    private static final int DROWNING_VERTICAL_RANGE = 16;
 
     /**
      * Checks if the hamster needs to be rescued from suffocation and performs the rescue if possible.
@@ -162,5 +165,108 @@ public class HamsterPlacementUtil {
         }
 
         return true;
+    }
+    public static boolean tryDrowningRescue(HamsterEntity hamster) {
+        if (hamster.level().isClientSide()) {
+            return false;
+        }
+
+        Level world = hamster.level();
+        BlockPos origin = hamster.blockPosition();
+        Optional<BlockPos> safePos = findDrowningRescuePosition(origin, world, hamster);
+        if (safePos.isEmpty()) {
+            return false;
+        }
+
+        BlockPos destination = safePos.get();
+        hamster.teleportTo(
+                destination.getX() + 0.5,
+                destination.getY(),
+                destination.getZ() + 0.5);
+        if (!hamster.blockPosition().equals(destination)
+                || !isSafeDryRescueLocation(destination, world, hamster)) {
+            return false;
+        }
+
+        hamster.setDeltaMovement(0.0, 0.0, 0.0);
+        hamster.syncVelocity = true;
+        hamster.getNavigation().stop();
+        hamster.setSwimming(false);
+        hamster.setAirSupply(hamster.getMaxAirSupply());
+        AdorableHamsterPets.LOGGER.debug(
+                "[HamsterDrowningRescue] Hamster {} rescued from {} to dry location {}.",
+                hamster.getId(),
+                origin,
+                destination);
+        return true;
+    }
+
+    private static Optional<BlockPos> findDrowningRescuePosition(
+            BlockPos origin, Level world, HamsterEntity hamster) {
+        int maximumY =
+                Math.min(
+                        world.getMinY() + world.getHeight() - 2,
+                        origin.getY() + DROWNING_VERTICAL_RANGE);
+
+        Optional<BlockPos> nearbyColumnResult =
+                searchDrowningColumns(
+                        origin,
+                        world,
+                        hamster,
+                        maximumY,
+                        0,
+                        DROWNING_COLUMN_RADIUS);
+        if (nearbyColumnResult.isPresent()) {
+            return nearbyColumnResult;
+        }
+
+        return searchDrowningColumns(
+                origin,
+                world,
+                hamster,
+                maximumY,
+                DROWNING_COLUMN_RADIUS + 1,
+                DROWNING_RING_RADIUS);
+    }
+
+    private static Optional<BlockPos> searchDrowningColumns(
+            BlockPos origin,
+            Level world,
+            HamsterEntity hamster,
+            int maximumY,
+            int minimumRadius,
+            int maximumRadius) {
+        for (int radius = minimumRadius; radius <= maximumRadius; radius++) {
+            for (int offsetX = -radius; offsetX <= radius; offsetX++) {
+                for (int offsetZ = -radius; offsetZ <= radius; offsetZ++) {
+                    if (radius > 0
+                            && Math.abs(offsetX) != radius
+                            && Math.abs(offsetZ) != radius) {
+                        continue;
+                    }
+
+                    for (int y = origin.getY(); y <= maximumY; y++) {
+                        BlockPos candidate =
+                                new BlockPos(
+                                        origin.getX() + offsetX,
+                                        y,
+                                        origin.getZ() + offsetZ);
+                        if (isSafeDryRescueLocation(candidate, world, hamster)) {
+                            return Optional.of(candidate);
+                        }
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean isSafeDryRescueLocation(
+            BlockPos pos, Level world, HamsterEntity hamster) {
+        return world.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+                && world.getWorldBorder().isWithinBounds(pos)
+                && world.getFluidState(pos).isEmpty()
+                && world.getFluidState(pos.above()).isEmpty()
+                && isSafeSpawnLocation(pos, world, hamster);
     }
 }

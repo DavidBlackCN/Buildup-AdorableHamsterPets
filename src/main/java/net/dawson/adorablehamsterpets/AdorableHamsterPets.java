@@ -5,7 +5,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
@@ -16,6 +15,7 @@ import net.dawson.adorablehamsterpets.command.ModCommands;
 import net.dawson.adorablehamsterpets.component.ModDataComponentTypes;
 import net.dawson.adorablehamsterpets.config.*;
 import net.dawson.adorablehamsterpets.entity.ModEntities;
+import net.dawson.adorablehamsterpets.effect.ModStatusEffects;
 import net.dawson.adorablehamsterpets.entity.ShoulderLocation;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.entity.custom.genetics.HamsterPaletteManager;
@@ -23,7 +23,6 @@ import net.dawson.adorablehamsterpets.event.AHPCommonEvents;
 import net.dawson.adorablehamsterpets.item.ModItemGroups;
 import net.dawson.adorablehamsterpets.item.ModItems;
 import net.dawson.adorablehamsterpets.networking.ModPackets;
-import net.dawson.adorablehamsterpets.networking.payload.PlayGuidebookEffectsPayload;
 import net.dawson.adorablehamsterpets.particles.ModParticles;
 import net.dawson.adorablehamsterpets.screen.ModScreenHandlers;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
@@ -34,25 +33,12 @@ import net.dawson.adorablehamsterpets.util.ModLootTableModifiers;
 import net.dawson.adorablehamsterpets.world.ModSpawnPlacements;
 import net.dawson.adorablehamsterpets.world.ModWorldGeneration;
 import net.dawson.adorablehamsterpets.world.gen.ModEntitySpawns;
-import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.HashSet;
@@ -91,6 +77,7 @@ public class AdorableHamsterPets {
 		ModCriteria.register();
 		ModBlockEntities.register();
 		ModParticles.register();
+		ModStatusEffects.register();
 	}
 
 	/**
@@ -110,6 +97,7 @@ public class AdorableHamsterPets {
 			ModRegistries.registerCompostables();
 			ModRegistries.registerDispenserBehaviors();
 			ModRegistries.registerFuels();
+            net.dawson.adorablehamsterpets.util.AcornRingUtil.init();
 			ModLootTableModifiers.init();
 
 			// --- Networking Registration ---
@@ -148,43 +136,18 @@ public class AdorableHamsterPets {
 	public static void registerSpawnPlacements() {
 		ModSpawnPlacements.register(ModEntities.HAMSTER, SpawnPlacementTypes.ON_GROUND,
 				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-				(type, world, reason, pos, random) -> Animal.checkAnimalSpawnRules(type, world, reason, pos, random) ||
-						ModEntitySpawns.VALID_SPAWN_BLOCKS.contains(world.getBlockState(pos.below()).getBlock()));
+				ModEntitySpawns::isValidHamsterNaturalSpawn);
 	}
 
-	/**
-	 * An event handler that is called whenever a player joins the server.
-	 * <p>
-	 * This method is responsible for the one-time delivery of the Hamster Guide Book. It checks if the player
-	 * has the {@code adorablehamsterpets:technical/has_received_initial_guidebook} advancement. If they do not,
-	 * and if the {@code uiTweaks.enableAutoGuidebookDelivery} config option is enabled, it directly gives
-	 * the player the book, plays effects, and then grants the advancement flag to prevent future deliveries.
-	 *
-	 * @param player The ServerPlayer who has just joined the world.
-	 */
+	/** Synchronizes shoulder data and preserves guidebook history on join. */
 	private static void onPlayerJoin(ServerPlayer player) {
-		if (Configs.AHP_UI.enableAutoGuidebookDelivery) {
-			PlayerAdvancements advancementTracker = player.getAdvancements();
-			Identifier flagAdvId = Identifier.fromNamespaceAndPath(MOD_ID, "technical/has_received_initial_guidebook");
-			net.minecraft.advancements.AdvancementHolder flagAdvancementEntry = player.level().getServer().getAdvancements().get(flagAdvId);
+        net.dawson.adorablehamsterpets.util.AcornRingUtil.defer(player, null);
+        net.dawson.adorablehamsterpets.util.RedstoneFeverCureCreditState.consume(player);
 
-			if (flagAdvancementEntry != null) {
-				AdvancementProgress flagProgress = advancementTracker.getOrStartProgress(flagAdvancementEntry);
-				if (!flagProgress.isDone()) {
-					// Deliver guidebook (grant advancement, no fallback message, don't play effects, don't close screen)
-					deliverGuidebook(player, true, false, false, false);
-					LOGGER.info("Gave 'Hamster Tips' guide book to player {}.", player.getName().getString());
-				}
-			} else {
-				LOGGER.warn("Could not find flag advancement: {}", flagAdvId);
-			}
-		}
 
 		// Sync initial shoulder data
 		((PlayerEntityAccessor) player).adorablehamsterpets$syncHamsterState();
 
-		// Upgrade any old hamster tips guide books in the player's inventory
-		replaceOldBooksInInventory(player.getInventory());
 
 		// Initialize guidebook tracking state based on current inventory
 		// NOTE: Auto-delivered books are intentionally silent
@@ -328,87 +291,4 @@ public class AdorableHamsterPets {
 		// By not transferring any data to newPlayer, they will respawn with empty shoulders.
 	}
 
-	/**
-	 * Centralized utility for delivering the Hamster Tips guidebook to a player.
-	 * Handles item creation, Patchouli component assignment, inventory insertion,
-	 * advancement granting, and visual/audio effects.
-	 *
-	 * @param player The player receiving the book.
-	 * @param grantInitialAdvancement If true, grants the 'has_received_initial_guidebook' flag.
-	 * @param sendFallbackMessage If true, sends the introductory chat message.
-	 * @param playEffects If true, triggers the client-side 'rediscovered' effects.
-	 * @param closeScreen If true, tells the client to close their current GUI screen.
-	 */
-	public static void deliverGuidebook(ServerPlayer player, boolean grantInitialAdvancement, boolean sendFallbackMessage, boolean playEffects, boolean closeScreen) {
-		// --- 1. Create the Book ItemStack Directly ---
-		ItemStack bookStack = new ItemStack(ModItems.HAMSTER_GUIDE_BOOK.get());
-		@SuppressWarnings("unchecked")
-		DataComponentType<Identifier> bookComponent = (DataComponentType<Identifier>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.fromNamespaceAndPath("patchouli", "book"));
-		if (bookComponent != null) {
-			bookStack.set(bookComponent, Identifier.fromNamespaceAndPath(MOD_ID, "hamster_tips_guide_book"));
-		} else {
-			LOGGER.error("Could not find Patchouli's book component type! Guidebook will not be functional.");
-		}
-
-		// --- 2. Give the Item to the Player ---
-		player.getInventory().placeItemBackInInventory(bookStack);
-
-		// --- 3. Grant the Flag Advancement ---
-		if (grantInitialAdvancement) {
-			PlayerAdvancements advancementTracker = player.getAdvancements();
-			Identifier flagAdvId = Identifier.fromNamespaceAndPath(MOD_ID, "technical/has_received_initial_guidebook");
-			net.minecraft.advancements.AdvancementHolder flagAdvancementEntry = player.level().getServer().getAdvancements().get(flagAdvId);
-
-			if (flagAdvancementEntry != null) {
-				for (String criterion : flagAdvancementEntry.value().criteria().keySet()) {
-					advancementTracker.award(flagAdvancementEntry, criterion);
-				}
-			}
-		}
-
-		// --- 4. Send Fallback Message ---
-		if (sendFallbackMessage) {
-			player.sendSystemMessage(Component.translatable("message.adorablehamsterpets.guidebook_obtained_fallback").withStyle(ChatFormatting.GOLD));
-		}
-
-		// --- 5. Trigger Client Effects ---
-		if (playEffects) {
-			ServerPlayNetworking.send(player, new PlayGuidebookEffectsPayload(closeScreen));
-		}
-	}
-
-	/**
-	 * Iterates through an inventory and replaces any outdated Hamster Guide Books
-	 * with the new Patchouli-compatible version added in version 3.3.0.
-	 *
-	 * @param inventory The inventory to scan and upgrade.
-	 */
-	public static void replaceOldBooksInInventory(Container inventory) {
-		// --- 1. Get the component type for Patchouli books ---
-		// Suppress the "unchecked" warning because the 'patchouli:book' component is of type DataComponentType<Identifier>.
-		@SuppressWarnings("unchecked")
-		DataComponentType<Identifier> bookComponent = (DataComponentType<Identifier>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.fromNamespaceAndPath("patchouli", "book"));
-
-		if (bookComponent == null) {
-			// This can happen if Patchouli is not present, so fail gracefully.
-			return;
-		}
-
-		// --- 2. Iterate through all slots in the provided inventory ---
-		for (int i = 0; i < inventory.getContainerSize(); i++) {
-			ItemStack stack = inventory.getItem(i);
-
-			// --- 3. Check if the item is an OLD guide book ---
-			// It's an old book if it's the guide book item but lacks the Patchouli component.
-			if (stack.is(ModItems.HAMSTER_GUIDE_BOOK.get()) && !stack.has(bookComponent)) {
-				// --- 4. Create the new, upgraded book stack ---
-				ItemStack newBookStack = new ItemStack(ModItems.HAMSTER_GUIDE_BOOK.get(), stack.getCount());
-				newBookStack.set(bookComponent, Identifier.fromNamespaceAndPath(MOD_ID, "hamster_tips_guide_book"));
-
-				// --- 5. Replace the old stack with the new one ---
-				inventory.setItem(i, newBookStack);
-				LOGGER.info("Upgraded an old Hamster Tips Guide Book to the new Patchouli version.");
-			}
-		}
-	}
 }

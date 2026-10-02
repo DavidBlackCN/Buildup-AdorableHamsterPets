@@ -1,0 +1,48 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/musical_rodentry",
+  "name": "book.adorablehamsterpets.entry.musical_rodentry",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "adorablehamsterpets:music_disc_cheese",
+  "x": 0,
+  "y": 0,
+  "sort_number": 8,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.musical_rodentry",
+      "text": "book.adorablehamsterpets.entry.musical_rodentry.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "book.adorablehamsterpets.entry.musical_rodentry.page2.header",
+      "text": "book.adorablehamsterpets.entry.musical_rodentry.page2.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_3",
+      "text": "book.adorablehamsterpets.entry.musical_rodentry.page3.body",
+      "title1": "book.adorablehamsterpets.entry.musical_rodentry.page3.header",
+      "recipe_id_1": "adorablehamsterpets:music_disc_cheese_from_blue_cheese",
+      "recipe_id_2": "adorablehamsterpets:music_disc_cheese_from_parmesan"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_4",
+      "title": "book.adorablehamsterpets.entry.musical_rodentry.page4.header",
+      "text": "book.adorablehamsterpets.entry.musical_rodentry.page4.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_5",
+      "title": "book.adorablehamsterpets.entry.musical_rodentry.acorn.header",
+      "text": "book.adorablehamsterpets.entry.musical_rodentry.acorn.body",
+      "show_title_separator": true
+    }
+  ]
+}

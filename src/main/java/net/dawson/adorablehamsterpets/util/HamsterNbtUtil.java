@@ -59,6 +59,10 @@ public final class HamsterNbtUtil {
         output.putInt("EjectionCheckCooldown", hamster.getEjectionCheckCooldown());
         output.putInt("FlowerPosition", hamster.getEntityData().get(HamsterEntity.FLOWER_POS));
         output.putInt("AnimationPersonalityId", hamster.getEntityData().get(HamsterEntity.ANIMATION_PERSONALITY_ID));
+        output.putBoolean("ArmorVisible", hamster.isArmorVisible());
+        hamster.getRedstoneFeverState().writeData(output);
+        hamster.getFluteProgressState().writeData(output);
+        output.putInt("KnockedOutTimer", hamster.knockedOutTimer);
         output.putBoolean("isGeneticsVisualizerMember", hamster.isGeneticsVisualizerMember());
         output.putInt("AggressionState", hamster.getAggressionState().ordinal());
 
@@ -165,6 +169,11 @@ public final class HamsterNbtUtil {
         } else {
             hamster.getEntityData().set(HamsterEntity.ANIMATION_PERSONALITY_ID, input.getIntOr("AnimationPersonalityId", 0));
         }
+        hamster.setArmorVisible(input.getBooleanOr("ArmorVisible", true));
+        hamster.getRedstoneFeverState().readData(input);
+        hamster.getFluteProgressState().readData(input);
+        RedstoneFeverUtil.normalizeDisabledState(hamster);
+        hamster.synchronizeRedstoneFeverVisualState();
         hamster.setGeneticsVisualizerMember(input.getBooleanOr("isGeneticsVisualizerMember", false));
         if (input.contains("AggressionState")) {
             int stateOrdinal = input.getIntOr("AggressionState", 0);
@@ -246,6 +255,7 @@ public final class HamsterNbtUtil {
         // --- 8. Reconcile Accessory State ---
         hamster.updateAccessoryState();
 
+        hamster.restoreDistressTimers(input.getIntOr("KnockedOutTimer", 0), input.getIntOr("SulkTimer", 0));
         hamster.setLoadingNbt(false);
     }
 
@@ -304,24 +314,47 @@ public final class HamsterNbtUtil {
                 hamster.shouldBypassNextSleepDelay()
         );
 
-        // --- 5. Create and Return the Main Data Record ---
-        return new HamsterState(
+        HamsterState.IdentityData identityData = new HamsterState.IdentityData(
                 hamster.getUUID(),
                 hamster.getGenome().saveToNbt(),
-                hamster.getHealth(),
-                inventoryNbt,
+                nameOptional
+        );
+        HamsterState.LifeHistoryData lifeHistoryData = new HamsterState.LifeHistoryData(
                 hamster.getAge(),
+                hamster.totalAgeTicks,
+                hamster.timesBred
+        );
+        HamsterState.StatusData statusData = new HamsterState.StatusData(
                 hamster.throwCooldownEndTick,
                 buffData,
-                hamster.getAutoEatCooldownTicks(),
-                nameOptional,
+                hamster.getAutoEatCooldownTicks()
+        );
+        HamsterState.AppearanceData appearanceData = new HamsterState.AppearanceData(
                 hamster.getEntityData().get(HamsterEntity.FLOWER_POS),
                 hamster.getEntityData().get(HamsterEntity.ANIMATION_PERSONALITY_ID),
+                hamster.isArmorVisible()
+        );
+        HamsterState.BehaviorData behaviorData = new HamsterState.BehaviorData(
                 seekingData,
                 wanderData,
                 hamster.getEntityData().get(HamsterEntity.HAMSTER_FLAGS),
-                hamster.totalAgeTicks,
-                hamster.timesBred
+                hamster.knockedOutTimer,
+                hamster.sulkTimer
+        );
+        HamsterState.HamsterConditionData conditionData =
+                HamsterState.HamsterConditionData.capture(hamster.getRedstoneFeverState());
+
+        // --- 5. Create and Return Main Data Record ---
+        return new HamsterState(
+                identityData,
+                hamster.getHealth(),
+                inventoryNbt,
+                lifeHistoryData,
+                statusData,
+                appearanceData,
+                behaviorData,
+                conditionData,
+                hamster.getFluteProgressState().createTransferData()
         );
     }
 
@@ -347,6 +380,10 @@ public final class HamsterNbtUtil {
             hamster.setGenome(HamsterGenome.readFromNbt(data.genomeNbt()));
             hamster.setHealth(data.health());
             if (player != null) {hamster.setOwnerUUID(player.getUUID());}
+            data.conditionData().applyTo(hamster.getRedstoneFeverState());
+            hamster.getFluteProgressState().applyTransferData(data.fluteProgressData());
+            RedstoneFeverUtil.normalizeDisabledState(hamster);
+            hamster.synchronizeRedstoneFeverVisualState();
             hamster.setTame(true, true);
             hamster.setAge(data.breedingAge());
             hamster.throwCooldownEndTick = data.throwCooldownEndTick();
@@ -354,11 +391,13 @@ public final class HamsterNbtUtil {
             hamster.getEntityData().set(HamsterEntity.FLOWER_POS, data.flowerPosition());
             hamster.getEntityData().set(HamsterEntity.ANIMATION_PERSONALITY_ID, data.animationPersonalityId());
             hamster.getEntityData().set(HamsterEntity.HAMSTER_FLAGS, data.hamsterFlags());
+            hamster.restoreDistressTimers(data.behaviorData().knockedOutTimer(), data.behaviorData().sulkTimer());
+            hamster.setArmorVisible(data.armorVisible());
             hamster.totalAgeTicks = data.totalAgeTicks();
             hamster.timesBred = data.timesBred();
 
             // Sync vanilla sitting pose with restored flag
-            hamster.setInSittingPose(hamster.getHamsterFlag(HamsterEntity.SITTING_FLAG));
+            hamster.setInSittingPose(hamster.isKnockedOut() || hamster.getHamsterFlag(HamsterEntity.SITTING_FLAG));
 
             // --- 2. Load Custom Name ---
             data.customName().ifPresent(name -> {

@@ -1,0 +1,60 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_hamster_life/regional_rodents",
+  "name": "book.adorablehamsterpets.entry.regional_rodents",
+  "category": "adorablehamsterpets:the_hamster_life",
+  "icon": "minecraft:filled_map",
+  "x": 0,
+  "y": 0,
+  "sort_number": 0,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.regional_rodents",
+      "text": "book.adorablehamsterpets.entry.regional_rodents.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.regional_rodents.page2.body",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/regional_rodents/cream_hamster_in_desert.png",
+        "adorablehamsterpets:textures/guidebook/regional_rodents/black_hamster_in_deep_dark.png",
+        "adorablehamsterpets:textures/guidebook/regional_rodents/lavender_hamster_in_cherry_blossom.png",
+        "adorablehamsterpets:textures/guidebook/regional_rodents/white_hamster_in_snowy_slopes.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "wild_possibilities",
+      "title": "book.adorablehamsterpets.entry.regional_rodents.page3.header",
+      "text": "book.adorablehamsterpets.entry.regional_rodents.page3.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "breeding_possibilities",
+      "title": "book.adorablehamsterpets.entry.regional_rodents.page4.header",
+      "text": "book.adorablehamsterpets.entry.regional_rodents.page4.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_5",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.regional_rodents.page5.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_6",
+      "title": "book.adorablehamsterpets.entry.regional_rodents.page6.header",
+      "text": "book.adorablehamsterpets.entry.regional_rodents.page6.body",
+      "show_title_separator": true
+    }
+  ]
+}

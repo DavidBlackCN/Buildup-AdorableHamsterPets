@@ -1,0 +1,137 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/hamster_bed",
+  "name": "book.adorablehamsterpets.entry.hamster_bed",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "adorablehamsterpets:hamster_bedding",
+  "x": 0,
+  "y": 0,
+  "sort_number": 3,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.hamster_bed",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_2",
+      "title": "book.adorablehamsterpets.entry.hamster_bed.page2.header",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page2.body",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/hamster_bed/hamster_sitting_near_bed.png",
+        "adorablehamsterpets:textures/guidebook/hamster_bed/hamster_bed_with_sleeping_hamster.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:spotlight",
+      "id": "hamster_bedding",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page3.body",
+      "item": {
+        "id": "adorablehamsterpets:hamster_bedding"
+      }
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_4",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page4.body",
+      "title1": "",
+      "recipe_id_1": "adorablehamsterpets:hamster_bedding"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_5",
+      "title": "book.adorablehamsterpets.entry.hamster_bed.page4b.header",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page4b.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:spotlight",
+      "id": "hamster_bed",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page5.body",
+      "item": {
+        "id": "adorablehamsterpets:hamster_bed_oak"
+      }
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_7",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page6.body",
+      "title1": "",
+      "recipe_id_1": "adorablehamsterpets:hamster_bed_oak"
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_8",
+      "title": "book.adorablehamsterpets.entry.hamster_bed.page7.header",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page7.body",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/hamster_bed/hamster_bed_variety_showcase_acacia_cherry_and_mangrove.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_9",
+      "text": "",
+      "title1": "",
+      "recipe_id_1": "adorablehamsterpets:hamster_bed_cherry",
+      "recipe_id_2": "adorablehamsterpets:hamster_bed_mangrove"
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_10",
+      "text": "",
+      "title1": "",
+      "recipe_id_1": "adorablehamsterpets:hamster_bed_acacia",
+      "recipe_id_2": "adorablehamsterpets:hamster_bed_spruce"
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_11",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page10.body",
+      "title1": "",
+      "recipe_id_1": "adorablehamsterpets:hamster_bed_bamboo"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "wander_mode",
+      "title": "book.adorablehamsterpets.entry.hamster_bed.page11.header",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page11.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_13",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page12.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "respawn",
+      "title": "book.adorablehamsterpets.entry.hamster_bed.page13.header",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page13.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_15",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page14.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "respawn_16",
+      "title": "book.adorablehamsterpets.entry.hamster_bed.page15.header",
+      "text": "book.adorablehamsterpets.entry.hamster_bed.page15.body",
+      "show_title_separator": true
+    }
+  ]
+}

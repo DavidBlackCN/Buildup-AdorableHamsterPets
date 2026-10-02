@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_kitchen_drawer/join_the_discord",
+  "name": "book.adorablehamsterpets.entry.join_the_discord",
+  "category": "adorablehamsterpets:the_kitchen_drawer",
+  "icon": "minecraft:writable_book",
+  "x": 0,
+  "y": 0,
+  "sort_number": 2,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.join_the_discord",
+      "text": "book.adorablehamsterpets.entry.join_the_discord.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.join_the_discord.page2.body"
+    }
+  ]
+}

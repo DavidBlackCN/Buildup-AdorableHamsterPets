@@ -16,7 +16,7 @@ public class DynamicForceMountKeyBinding extends KeyMapping {
      * Constructs a new dynamic key binding.
      */
     public DynamicForceMountKeyBinding(String translationKey, int code, Category category) {
-        super(translationKey, InputConstants.Type.KEYSYM, code, category);
+        super(translationKey, InputConstants.Type.KEYBOARD, code, category);
         this.enabledTranslationKey = translationKey;
     }
 

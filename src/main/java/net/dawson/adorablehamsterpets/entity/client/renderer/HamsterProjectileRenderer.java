@@ -74,6 +74,7 @@ public class HamsterProjectileRenderer extends EntityRenderer<HamsterProjectileE
             dummy.setGenome(HamsterGenome.readFromNbt(data.genomeNbt()));
             dummy.setBaby(data.breedingAge() < 0);
             dummy.getEntityData().set(HamsterEntity.FLOWER_POS, data.flowerPosition());
+            dummy.setArmorVisible(data.armorVisible());
             if (!data.inventoryNbt().isEmpty()) {
                 dummy.getItems().clear();
                 ContainerHelper.loadAllItems(

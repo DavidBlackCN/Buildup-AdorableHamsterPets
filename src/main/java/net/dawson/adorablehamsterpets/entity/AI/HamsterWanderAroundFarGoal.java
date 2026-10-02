@@ -5,6 +5,7 @@ import net.dawson.adorablehamsterpets.block.entity.HamsterBedBlockEntity;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.config.WanderDistance;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
+import net.dawson.adorablehamsterpets.entity.custom.DanceStyle;
 import net.dawson.adorablehamsterpets.util.EntityTargetingUtil;
 import net.dawson.adorablehamsterpets.util.HamsterMovementUtil;
 import net.dawson.adorablehamsterpets.util.HamsterPlacementUtil;
@@ -39,13 +40,8 @@ public class HamsterWanderAroundFarGoal extends WaterAvoidingRandomStrollGoal {
     @Override
     public boolean canUse() {
         // --- 1. Initial State Checks ---
-        if (this.hamster.isOrderedToSit()
-                || this.hamster.isSleeping()
-                || this.hamster.isKnockedOut()
-                || this.hamster.isSulking()
-                || this.hamster.isCelebratingDiamond()
-                || this.hamster.isFrozenMovement()
-                || this.hamster.isCelebratingBaby()
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)
+                || this.hamster.hasRedstoneFever()
                 || this.hamster.getActiveCustomGoalName().equals("Escaping Water")) {
             return false;
         }
@@ -85,7 +81,7 @@ public class HamsterWanderAroundFarGoal extends WaterAvoidingRandomStrollGoal {
             }
 
             // Reduce wander frequency by 50% if dancing to music disc
-            if (this.hamster.isDancing()) {
+            if (this.hamster.getDanceStyle() == DanceStyle.BOUNCING) {
                 interval *= 2;
             }
 
@@ -101,14 +97,13 @@ public class HamsterWanderAroundFarGoal extends WaterAvoidingRandomStrollGoal {
 
     @Override
     public boolean canContinueToUse() {
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)
+                || this.hamster.hasRedstoneFever()) return false;
+
         if (this.hamster.hasGreenBeanBuff()) {
             // For zoomies, the goal should now stop if it's interrupted OR if it has reached its destination.
             // This allows the canStart() cooldown to be checked again.
-            return !(this.hamster.isOrderedToSit()
-                    || this.hamster.isSleeping()
-                    || this.hamster.isKnockedOut()
-            )
-                    && !this.mob.getNavigation().isDone()
+            return !this.mob.getNavigation().isDone()
                     && !this.hamster.getActiveCustomGoalName().equals("Escaping Water");
         } else {
             // Stop wandering if mutual eye contact established
@@ -129,7 +124,7 @@ public class HamsterWanderAroundFarGoal extends WaterAvoidingRandomStrollGoal {
             if (newTarget != null) {
                 // Apply 50% speed reduction if dancing
                 double activeSpeed = BUFFED_WANDER_SPEED;
-                if (this.hamster.isDancing()) {
+                if (this.hamster.getDanceStyle() == DanceStyle.BOUNCING) {
                     activeSpeed *= 0.5;
                 }
                 this.mob.getNavigation().moveTo(newTarget.x, newTarget.y, newTarget.z, activeSpeed);
@@ -145,7 +140,7 @@ public class HamsterWanderAroundFarGoal extends WaterAvoidingRandomStrollGoal {
         double currentSpeed = this.hamster.hasGreenBeanBuff() ? BUFFED_WANDER_SPEED : this.speedModifier;
 
         // Reduce speed by 50% if dancing
-        if (this.hamster.isDancing()) {
+        if (this.hamster.getDanceStyle() == DanceStyle.BOUNCING) {
             currentSpeed *= 0.5;
         }
 

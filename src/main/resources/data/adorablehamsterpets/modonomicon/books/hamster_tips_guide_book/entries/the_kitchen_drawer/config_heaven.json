@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_kitchen_drawer/config_heaven",
+  "name": "book.adorablehamsterpets.entry.config_heaven",
+  "category": "adorablehamsterpets:the_kitchen_drawer",
+  "icon": "minecraft:comparator",
+  "x": 0,
+  "y": 0,
+  "sort_number": 1,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.config_heaven",
+      "text": "book.adorablehamsterpets.entry.config_heaven.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.config_heaven.page2.body"
+    }
+  ]
+}

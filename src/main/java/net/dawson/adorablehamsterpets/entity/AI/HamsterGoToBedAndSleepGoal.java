@@ -1,5 +1,7 @@
 package net.dawson.adorablehamsterpets.entity.AI;
 
+import net.dawson.adorablehamsterpets.util.HamsterMovementUtil;
+
 import net.dawson.adorablehamsterpets.block.custom.HamsterBedBlock;
 import net.dawson.adorablehamsterpets.block.entity.HamsterBedBlockEntity;
 import net.dawson.adorablehamsterpets.config.Configs;
@@ -74,7 +76,9 @@ public class HamsterGoToBedAndSleepGoal extends Goal {
     public boolean canUse() {
         // --- 1. Pre-Checks ---
         // Basic mode & config checks
-        if (!this.hamster.isWanderModeActive() || this.hamster.isOrderedToSit() || !Configs.AHP_MAIN.allowSleepInBed.get()) {
+        if (!this.hamster.isWanderModeActive()
+                || HamsterMovementUtil.shouldNotMove(this.hamster)
+                || !Configs.AHP_MAIN.allowSleepInBed.get()) {
             return false;
         }
 
@@ -131,7 +135,7 @@ public class HamsterGoToBedAndSleepGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         // --- 1. Basic State Checks ---
-        if (this.hamster.isOrderedToSit() || !this.hamster.isWanderModeActive()) {
+        if (HamsterMovementUtil.shouldNotMove(this.hamster) || !this.hamster.isWanderModeActive()) {
             return false;
         }
 

@@ -1,0 +1,7 @@
+{
+  "name": "book.adorablehamsterpets.category.the_hamster_life",
+  "description": "book.adorablehamsterpets.category.the_hamster_life.desc",
+  "icon": "adorablehamsterpets:hamster_spawn_egg",
+  "sort_number": 0,
+  "display_mode": "index"
+}

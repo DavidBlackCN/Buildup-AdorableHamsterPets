@@ -9,6 +9,7 @@ import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.mixin.accessor.ValidatedFieldAccessor;
 import net.dawson.adorablehamsterpets.networking.payload.*;
+import net.dawson.adorablehamsterpets.screen.HamsterInventoryScreenHandler;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.dawson.adorablehamsterpets.util.HamsterInteractionUtil;
 import net.dawson.adorablehamsterpets.util.HamsterPhysicsUtil;
@@ -32,6 +33,7 @@ public class ModPackets {
      * C2S packet types are registered implicitly when their receiver is registered.
      */
     public static void registerPayloads() {
+        NetworkManager.registerS2CPayloadType(OpenGuidebookConfigPayload.ID, OpenGuidebookConfigPayload.CODEC);
         // --- S2C Payloads (Server-to-Client) ---
         // This is a crucial step for the server. It learns what these packets are.
         NetworkManager.registerS2CPayloadType(SpawnBeddingParticlesPayload.ID, SpawnBeddingParticlesPayload.CODEC);
@@ -39,6 +41,7 @@ public class ModPackets {
         NetworkManager.registerS2CPayloadType(SyncHamsterStatePayload.ID, SyncHamsterStatePayload.CODEC);
         NetworkManager.registerS2CPayloadType(SyncPettingStatePayload.ID, SyncPettingStatePayload.CODEC);
         NetworkManager.registerS2CPayloadType(PlayDistantSoundPayload.ID, PlayDistantSoundPayload.CODEC);
+        NetworkManager.registerS2CPayloadType(StopDistantSoundPayload.ID, StopDistantSoundPayload.CODEC);
         NetworkManager.registerS2CPayloadType(PlayShoulderMountSoundPayload.ID, PlayShoulderMountSoundPayload.CODEC);
         NetworkManager.registerS2CPayloadType(PlayerKnockbackPayload.ID, PlayerKnockbackPayload.CODEC);
     }
@@ -48,6 +51,19 @@ public class ModPackets {
      * This is safe to call on the server (and client, though the handlers only run on the server).
      */
     public static void registerC2SPackets() {
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S,
+                UpdateHamsterArmorVisibilityPayload.ID, UpdateHamsterArmorVisibilityPayload.CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (!(context.getPlayer() instanceof ServerPlayer player)) return;
+                    Entity entity = player.level().getEntity(payload.entityId());
+                    if (!(entity instanceof HamsterEntity hamster)
+                            || !hamster.isAlive() || hamster.isRemoved()
+                            || !hamster.isOwnedBy(player) || hamster.distanceToSqr(player) >= 64.0) return;
+                    if (!(player.containerMenu instanceof HamsterInventoryScreenHandler handler)
+                            || handler.getHamsterEntity() != hamster) return;
+                    hamster.setArmorVisible(payload.visible());
+                }));
+
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, ThrowHamsterPayload.ID, ThrowHamsterPayload.CODEC,
                 (payload, context) -> context.queue(() -> HamsterEntity.tryThrowFromShoulder((ServerPlayer) context.getPlayer()))
         );
@@ -83,18 +99,6 @@ public class ModPackets {
                     if (context.getPlayer() instanceof ServerPlayer player) {
                         ((PlayerEntityAccessor) player).adorablehamsterpets$dismountShoulderHamster(false);
                     }
-                })
-        );
-
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, RequestGuidebookPayload.ID, RequestGuidebookPayload.CODEC,
-                (payload, context) -> context.queue(() -> {
-                    ServerPlayer player = (ServerPlayer) context.getPlayer();
-
-                    // Deliver guidebook: no advancement, no fallback message, play effect, close the config screen
-                    AdorableHamsterPets.deliverGuidebook(player, false, false, true, true);
-
-                    // Set cache
-                    ((PlayerEntityAccessor) player).ahp$initGuideBookTracking(true);
                 })
         );
 
@@ -264,6 +268,8 @@ public class ModPackets {
      * This method MUST ONLY be called on the client side.
      */
     public static void registerS2CPackets() {
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, OpenGuidebookConfigPayload.ID, OpenGuidebookConfigPayload.CODEC,
+                (payload, context) -> context.queue(() -> me.fzzyhmstrs.fzzy_config.api.ConfigApiJava.INSTANCE.openScreen("adorablehamsterpets")));
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, SpawnBeddingParticlesPayload.ID, SpawnBeddingParticlesPayload.CODEC,
                 (payload, context) -> context.queue(() -> AdorableHamsterPetsClient.handleSpawnBeddingParticles(payload))
         );
@@ -287,6 +293,11 @@ public class ModPackets {
                     }
                 })
         );
+
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, StopDistantSoundPayload.ID, StopDistantSoundPayload.CODEC,
+                (payload, context) -> context.queue(() ->
+                        net.dawson.adorablehamsterpets.client.sound.DistantSoundManager.INSTANCE.stopSession(
+                                Minecraft.getInstance(), payload.sessionKey())));
 
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, PlayDistantSoundPayload.ID, PlayDistantSoundPayload.CODEC,
                 (payload, context) -> context.queue(() -> AdorableHamsterPetsClient.handlePlayDistantSound(payload))

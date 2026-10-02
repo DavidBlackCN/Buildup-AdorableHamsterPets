@@ -56,7 +56,9 @@ public class HamsterModel extends GeoModel<HamsterEntity> {
             Vec3 velocity,
             List<PassengerRenderData> passengers,
             String particleEffectId,
-            String soundEffectId) {}
+            String soundEffectId,
+            Vec3 feverTremor,
+            float feverRoll) {}
 
     public record PassengerRenderData(EntityRenderState state, Vec3 seatOffset, float bodyRot) {}
 }

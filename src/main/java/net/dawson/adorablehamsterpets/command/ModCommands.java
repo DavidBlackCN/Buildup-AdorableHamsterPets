@@ -13,6 +13,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.commands.arguments.EntityArgument;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,8 +54,16 @@ public class ModCommands {
     private static final SuggestionProvider<CommandSourceStack> TIME_UNIT_SUGGESTIONS = (context, builder) ->
             SharedSuggestionProvider.suggest(List.of("days", "months", "years"), builder);
 
-    private static final SuggestionProvider<CommandSourceStack> REPORT_OUTPUT_SUGGESTIONS = (context, builder) ->
-            SharedSuggestionProvider.suggest(List.of("latest.log (prettier)", "chat (not recommended)"), builder);
+    private static final SuggestionProvider<CommandSourceStack> REPORT_OUTPUT_SUGGESTIONS = (context, builder) -> {
+        String remaining = builder.getRemainingLowerCase();
+        if ("log".startsWith(remaining)) {
+            builder.suggest("log", Component.translatable("command.adorablehamsterpets.report.suggest_log"));
+        }
+        if ("chat".startsWith(remaining)) {
+            builder.suggest("chat", Component.translatable("command.adorablehamsterpets.report.suggest_chat"));
+        }
+        return builder.buildFuture();
+    };
 
     /* ──────────────────────────────────────────────────────────────────────────────
      *        Registration
@@ -64,6 +73,19 @@ public class ModCommands {
 
         // Create the unified root node
         LiteralArgumentBuilder<CommandSourceStack> ahpRoot = Commands.literal("ahp");
+        if (net.dawson.adorablehamsterpets.integration.guidebook.GuidebookIntegration.isAvailable()) {
+            ahpRoot.then(Commands.literal("give_guidebook").executes(context -> {
+                var player = context.getSource().getPlayerOrException();
+                var book = new net.minecraft.world.item.ItemStack(net.dawson.adorablehamsterpets.item.ModItems.HAMSTER_GUIDE_BOOK.get());
+                if (!player.getInventory().add(book)) player.drop(book, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                return 1;
+            }));
+            ahpRoot.then(Commands.literal("guidebook_config").executes(context -> {
+                net.dawson.adorablehamsterpets.networking.NetworkManager.sendToPlayer(context.getSource().getPlayerOrException(),
+                        net.dawson.adorablehamsterpets.networking.payload.OpenGuidebookConfigPayload.INSTANCE);
+                return 1;
+            }));
+        }
 
         // --- 1. Utilities ---
         // OP Required
@@ -103,6 +125,30 @@ public class ModCommands {
                 )
         );
 
+        ahpRoot.then(Commands.literal("redstone_fever")
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .then(Commands.literal("apply")
+                        .executes(context -> RedstoneFeverCommandUtil.apply(
+                                context.getSource(), Collections.emptyList()))
+                        .then(Commands.argument("hamsters", EntityArgument.entities())
+                                .executes(context -> RedstoneFeverCommandUtil.apply(
+                                        context.getSource(), EntityArgument.getEntities(context, "hamsters")))))
+                .then(Commands.literal("cure")
+                        .executes(context -> RedstoneFeverCommandUtil.cure(
+                                context.getSource(), Collections.emptyList()))
+                        .then(Commands.argument("hamsters", EntityArgument.entities())
+                                .executes(context -> RedstoneFeverCommandUtil.cure(
+                                        context.getSource(), EntityArgument.getEntities(context, "hamsters")))))
+        );
+
+        ahpRoot.then(Commands.literal("reset_hamster")
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .executes(context -> HamsterResetCommandUtil.reset(context.getSource(), Collections.emptyList()))
+                .then(Commands.argument("hamsters", EntityArgument.entities())
+                        .executes(context -> HamsterResetCommandUtil.reset(
+                                context.getSource(), EntityArgument.getEntities(context, "hamsters"))))
+        );
+
         ahpRoot.then(Commands.literal("unlock_all_advancements")
                 .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .executes(context -> PlayerCommandUtil.executeUnlockAllModAdvancements(context.getSource()))
@@ -117,11 +163,6 @@ public class ModCommands {
         ahpRoot.then(Commands.literal("trigger_guidebook_fx")
                 .requires(source -> true)
                 .executes(context -> PlayerCommandUtil.executeTriggerBookEffects(context.getSource()))
-        );
-
-        ahpRoot.then(Commands.literal("give_guidebook")
-                .requires(source -> true)
-                .executes(context -> PlayerCommandUtil.executeGiveGuidebook(context.getSource()))
         );
 
         // --- 2. Genetics & Spawning Engine ---

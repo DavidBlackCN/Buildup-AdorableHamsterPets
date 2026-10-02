@@ -1,0 +1,26 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_kitchen_drawer/missing_book",
+  "name": "book.adorablehamsterpets.entry.missing_book",
+  "category": "adorablehamsterpets:the_kitchen_drawer",
+  "icon": "adorablehamsterpets:hamster_guide_book",
+  "x": 0,
+  "y": 0,
+  "sort_number": 0,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.missing_book",
+      "text": "book.adorablehamsterpets.entry.missing_book.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_2",
+      "text": "book.adorablehamsterpets.entry.missing_book.page2.body",
+      "title1": "book.adorablehamsterpets.entry.missing_book.recipe_title",
+      "recipe_id_1": "adorablehamsterpets:hamster_guide_book_from_crafting"
+    }
+  ]
+}

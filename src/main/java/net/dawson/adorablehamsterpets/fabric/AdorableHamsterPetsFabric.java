@@ -14,6 +14,9 @@ public final class AdorableHamsterPetsFabric implements ModInitializer {
         AdorableHamsterPets.initRegistries();
         AdorableHamsterPets.initAttributes();
         AdorableHamsterPets.initCommonSetup();
+        if (net.dawson.adorablehamsterpets.integration.guidebook.GuidebookIntegration.isAvailable()) {
+            net.dawson.adorablehamsterpets.integration.guidebook.ModonomiconIntegration.init();
+        }
         AdorableHamsterPets.registerSpawnPlacements();
         BiomeModifications.addSpawn(
                 ModEntitySpawns::shouldSpawnInBiome,

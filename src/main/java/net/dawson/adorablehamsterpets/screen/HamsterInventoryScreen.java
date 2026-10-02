@@ -7,6 +7,7 @@ import net.dawson.adorablehamsterpets.config.RenameIconPlacement;
 import net.dawson.adorablehamsterpets.entity.client.HamsterRenderer;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.networking.payload.RenameHamsterPayload;
+import net.dawson.adorablehamsterpets.networking.payload.UpdateHamsterArmorVisibilityPayload;
 import net.dawson.adorablehamsterpets.util.HamsterInventoryUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
@@ -23,7 +24,7 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,21 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
     /* ──────────────────────────────────────────────────────────────────────────────
      *        Instance Fields
      * ────────────────────────────────────────────────────────────────────────────*/
+
+    private static final Identifier ARMOR_VISIBILITY_CHECKBOX = Identifier.fromNamespaceAndPath(
+            AdorableHamsterPets.MOD_ID, "textures/gui/armor_visibility_checkbox.png");
+    private static final Identifier ARMOR_VISIBILITY_CHECK_MARK = Identifier.fromNamespaceAndPath(
+            AdorableHamsterPets.MOD_ID, "textures/gui/armor_visibility_check_mark.png");
+    private static final int ARMOR_VISIBILITY_TOGGLE_X = 6;
+    private static final int ARMOR_VISIBILITY_TOGGLE_Y = 5;
+    private static final int ARMOR_VISIBILITY_TOGGLE_SIZE = 10;
+    private static final int ARMOR_VISIBILITY_CHECKBOX_X = 8;
+    private static final int ARMOR_VISIBILITY_CHECKBOX_Y = 7;
+    private static final int ARMOR_VISIBILITY_CHECKBOX_SIZE = 6;
+    private static final int RENAME_BOX_X = 18;
+    private static final int RENAME_BOX_Y = 6;
+    private static final int RENAME_BOX_WIDTH = 151;
+    private static final int RENAME_BOX_HEIGHT = 10;
 
     private boolean isRenaming = false;
     private String currentName = "";
@@ -93,12 +109,17 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
+        HamsterEntity hamster = this.menu.getHamsterEntity();
+        if (event.button() == 0 && hamster != null && isArmorVisibilityToggleHovered(mouseX, mouseY)) {
+            NetworkManager.sendToServer(new UpdateHamsterArmorVisibilityPayload(hamster.getId(), !hamster.isArmorVisible()));
+            return true;
+        }
         if (Configs.AHP_MAIN.enableGuiRenaming) {
-            int boxX = this.leftPos + 7;
-            int boxY = this.topPos + 6;
+            int boxX = this.leftPos + RENAME_BOX_X;
+            int boxY = this.topPos + RENAME_BOX_Y;
 
-            // Check if click occurred inside 162x10 header bounding box
-            if (mouseX >= boxX && mouseX <= boxX + 162 && mouseY >= boxY && mouseY <= boxY + 10) {
+            // Check if click occurred inside header bounding box outside the armor toggle
+            if (mouseX >= boxX && mouseX <= boxX + RENAME_BOX_WIDTH && mouseY >= boxY && mouseY <= boxY + RENAME_BOX_HEIGHT) {
                 if (!this.isRenaming) {
                     if (!Configs.AHP_UI.consumeNameTagForGuiRename || hasNameTag()) {
                         this.isRenaming = true;
@@ -123,12 +144,12 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
         int keyCode = event.key();
         if (this.isRenaming) {
             // Unfocus keys
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+            if (keyCode == InputConstants.KEY_ESCAPE || keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
                 saveAndStopRenaming();
                 return true;
             }
             // Backspace handling
-            if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+            if (keyCode == InputConstants.KEY_BACKSPACE) {
                 if (!this.currentName.isEmpty()) {
                     this.currentName = this.currentName.substring(0, this.currentName.length() - 1);
                     this.hasUnsavedName = true;
@@ -204,6 +225,7 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
         if (Configs.AHP_MAIN.enableGuiRenaming) {
             renderRenameBox(context, mouseX, mouseY);
         }
+        renderArmorVisibilityToggle(context, mouseX, mouseY);
 
     }
 
@@ -232,10 +254,10 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
      * the blinking cursor, hover states, and dynamic tooltips.
      */
     private void renderRenameBox(GuiGraphicsExtractor context, int mouseX, int mouseY) {
-        int boxX = this.leftPos + 7;
-        int boxY = this.topPos + 6;
-        int boxWidth = 162;
-        int boxHeight = 10;
+        int boxX = this.leftPos + RENAME_BOX_X;
+        int boxY = this.topPos + RENAME_BOX_Y;
+        int boxWidth = RENAME_BOX_WIDTH;
+        int boxHeight = RENAME_BOX_HEIGHT;
         boolean hovered = mouseX >= boxX && mouseX <= boxX + boxWidth && mouseY >= boxY && mouseY <= boxY + boxHeight;
 
         // Base text is either custom name, or configured default if no name has been set
@@ -248,7 +270,7 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
         int textWidth = this.font.width(displayText);
         int unscaledWidth = 8 + 3 + textWidth; // Icon (8) + Margin (3) + Text
 
-        // Calculate dynamic downscaling to prevent overflowing 162px boundary
+        // Calculate dynamic downscaling to prevent overlapping the armor toggle
         float scale = Math.min(1.0f, boxWidth / (float) unscaledWidth);
         int scaledWidth = (int) (unscaledWidth * scale);
 
@@ -318,6 +340,60 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
             }
         }
         return false;
+    }
+
+    private void renderArmorVisibilityToggle(
+            GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        HamsterEntity hamster = this.menu.getHamsterEntity();
+        if (hamster == null) {
+            return;
+        }
+
+        context.blit(
+                ARMOR_VISIBILITY_CHECKBOX,
+                this.leftPos + ARMOR_VISIBILITY_CHECKBOX_X,
+                this.topPos + ARMOR_VISIBILITY_CHECKBOX_Y,
+                0,
+                0,
+                ARMOR_VISIBILITY_CHECKBOX_SIZE,
+                ARMOR_VISIBILITY_CHECKBOX_SIZE,
+                ARMOR_VISIBILITY_CHECKBOX_SIZE,
+                ARMOR_VISIBILITY_CHECKBOX_SIZE);
+
+        if (!hamster.isArmorVisible()) {
+            context.blit(
+                    ARMOR_VISIBILITY_CHECK_MARK,
+                    this.leftPos + ARMOR_VISIBILITY_TOGGLE_X,
+                    this.topPos + ARMOR_VISIBILITY_TOGGLE_Y,
+                    0,
+                    0,
+                    ARMOR_VISIBILITY_TOGGLE_SIZE,
+                    ARMOR_VISIBILITY_TOGGLE_SIZE,
+                    ARMOR_VISIBILITY_TOGGLE_SIZE,
+                    ARMOR_VISIBILITY_TOGGLE_SIZE);
+        }
+
+        if (isArmorVisibilityToggleHovered(mouseX, mouseY)) {
+            List<Component> tooltip = new ArrayList<>();
+            String actionKey = hamster.isArmorVisible()
+                    ? "tooltip.adorablehamsterpets.armor_visibility.hide"
+                    : "tooltip.adorablehamsterpets.armor_visibility.show";
+            tooltip.add(Component.translatable(actionKey).withStyle(ChatFormatting.GOLD));
+            String globalKey = Configs.AHP_MAIN.enableArmorVisuals
+                    ? "tooltip.adorablehamsterpets.armor_visibility.global_override"
+                    : "tooltip.adorablehamsterpets.armor_visibility.globally_disabled";
+            tooltip.add(Component.translatable(globalKey).withStyle(ChatFormatting.GRAY));
+            context.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
+        }
+    }
+
+    private boolean isArmorVisibilityToggleHovered(double mouseX, double mouseY) {
+        int toggleX = this.leftPos + ARMOR_VISIBILITY_TOGGLE_X;
+        int toggleY = this.topPos + ARMOR_VISIBILITY_TOGGLE_Y;
+        return mouseX >= toggleX
+                && mouseX < toggleX + ARMOR_VISIBILITY_TOGGLE_SIZE
+                && mouseY >= toggleY
+                && mouseY < toggleY + ARMOR_VISIBILITY_TOGGLE_SIZE;
     }
 
     private void saveAndStopRenaming() {

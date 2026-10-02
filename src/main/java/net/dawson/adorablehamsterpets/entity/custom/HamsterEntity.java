@@ -1,5 +1,21 @@
 package net.dawson.adorablehamsterpets.entity.custom;
 
+import net.dawson.adorablehamsterpets.flute.FluteProgressState;
+
+import org.joml.Vector3f;
+
+import net.minecraft.core.particles.DustParticleOptions;
+
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+
+import net.minecraft.world.entity.ai.goal.Goal;
+
+import net.dawson.adorablehamsterpets.item.custom.AcornFluteItem;
+
+import net.dawson.adorablehamsterpets.flute.FlutePerformanceManager;
+
+import net.dawson.adorablehamsterpets.flute.FluteProgressState;
+
 import static net.dawson.adorablehamsterpets.sound.ModSounds.getRandomSoundFrom;
 
 import net.dawson.adorablehamsterpets.platform.Platform;
@@ -99,6 +115,8 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     private static final int CUSTOM_LOVE_TICKS = 600; // 30 seconds
     private static final int NORMAL_FALL_PITCH_DURATION = 15;
     private static final int PITCH_RESET_DURATION = 3;
+    private static final int MIN_SULKING_DURATION_TICKS = 8 * 20;
+    public static final int MAX_DISTRESS_DURATION_TICKS = 10 * 20;
     public static final int CELEBRATION_PARTICLE_DURATION_TICKS = 600;
 
     // --- Shadow Animation Tuning ---
@@ -145,6 +163,12 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     public static final int IS_HIDING_FLAG = 1 << 31;
 
     // --- Tracked Data ---
+    private static final EntityDataAccessor<Integer> REDSTONE_FEVER_VISUAL_STATE = SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> REDSTONE_FEVER_BURST_ACTIVE = SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DANCE_STYLE = SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> FLUTE_MOUNT_FLIGHT = SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> FLUTE_MOUNT_PITCH = SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.FLOAT);
+
     public static final EntityDataAccessor<Integer> HAMSTER_FLAGS =
             SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> EXACT_AGE =
@@ -173,6 +197,8 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<ItemStack> TRACKED_ARMOR_STACK =
             SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Boolean> ARMOR_VISIBLE =
+            SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FALL_IMMUNITY_ACTIVE =
             SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> ACTIVE_CUSTOM_GOAL_NAME_DEBUG =
@@ -249,6 +275,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
     // --- Timers and Ticks ---
     @Unique public int clientRollTimer = 0;
+    @Unique public int knockedOutTimer = 0;
     @Unique public int sulkTimer = 0;
     @Unique public int wakingUpTicks = 0;
     @Unique public int goToBedDelayTicks = 0;
@@ -277,6 +304,10 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     @Unique public float prevClientFallPitchProgress = 0.0f;
     @Unique public transient float clientSwimPitch = 0.0f;
     @Unique public transient float prevClientSwimPitch = 0.0f;
+    @Unique public transient float clientFluteMountPitch = 0.0f;
+    @Unique public transient float prevClientFluteMountPitch = 0.0f;
+    @Unique public transient boolean clientFluteMountFlight = false;
+    @Unique private transient boolean fluteMountResponseActive = false;
     public int timesBred = 0;
 
     // --- Object References and Positions ---
@@ -284,6 +315,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     @Unique public BlockPos currentOreTarget = null;
     @Unique public transient String particleEffectId = null;
     @Unique public transient String soundEffectId = null;
+    @Unique public transient int lastTurnTick = -100;
     @Unique public transient ShoulderLocation shoulderLocation = ShoulderLocation.RIGHT_SHOULDER;
     @Nullable @Unique public BlockPos lastFailedTarget = null;
     @Unique public transient HamsterEntity tagGamePartner = null;
@@ -294,12 +326,15 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             ImplementedInventory.create(HamsterInventoryUtil.INVENTORY_SIZE);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final HamsterAnimationScheduler animScheduler = new HamsterAnimationScheduler();
+    private final HamsterCombatUtil.StandardCombatState standardCombatState = HamsterCombatUtil.createStandardCombatState();
     private final ArmorRuntimeState armorRuntimeState = new ArmorRuntimeState();
     private final AutoEatState autoEatState = new AutoEatState();
     private final CelebrationRuntimeState celebrationRuntimeState = new CelebrationRuntimeState();
     private final FeedingInteractionState feedingInteractionState = new FeedingInteractionState();
     private final InventoryRuntimeState inventoryRuntimeState = new InventoryRuntimeState();
     private final RiderInputState riderInputState = new RiderInputState();
+    private final RedstoneFeverState redstoneFeverState = new RedstoneFeverState();
+    private final FluteProgressState fluteProgressState = new FluteProgressState();
     private final SleepRuntimeState sleepRuntimeState = new SleepRuntimeState();
     private final ThreeDimensionalLayoutState threeDimensionalLayoutState =
             new ThreeDimensionalLayoutState();
@@ -344,38 +379,47 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
         builder.define(SHOULDER_ANIMATION_STATE, ShoulderAnimationState.STANDING.ordinal());
         builder.define(TRACKED_ACCESSORY_STACK, ItemStack.EMPTY);
         builder.define(TRACKED_ARMOR_STACK, ItemStack.EMPTY);
+        builder.define(ARMOR_VISIBLE, true);
         builder.define(FALL_IMMUNITY_ACTIVE, true);
+        builder.define(REDSTONE_FEVER_VISUAL_STATE, 0);
+        builder.define(REDSTONE_FEVER_BURST_ACTIVE, false);
+        builder.define(DANCE_STYLE, DanceStyle.NONE.ordinal());
+        builder.define(FLUTE_MOUNT_FLIGHT, false);
+        builder.define(FLUTE_MOUNT_PITCH, 0.0F);
     }
 
     @Override
     protected void registerGoals() {
+        // --- Redstone Fever Goals ---
+        // Negative priorities let fever behavior interrupt every ordinary activity
+        this.goalSelector.addGoal(-3, new HamsterRedstoneFeverBurstGoal(this));
+        this.goalSelector.addGoal(-2, new HamsterRedstoneFeverCombatGoal(this));
         // --- Standard Goals ---
         this.goalSelector.addGoal(0, new HamsterPlayWithItemGoal(this));
-        this.goalSelector.addGoal(1, new HamsterMeleeAttackGoal(this, 1.5D, true));
-        this.goalSelector.addGoal(2, new HamsterSnackOnCropGoal(this));
-        this.goalSelector.addGoal(3, new HamsterSniffForOreGoal(this));
-        this.goalSelector.addGoal(4, new HamsterSnackOnItemGoal(this));
-        this.goalSelector.addGoal(5, new HamsterGoToBedAndSleepGoal(this));
-        this.goalSelector.addGoal(6, new HamsterMateGoal(this, 0.75D));
-        this.goalSelector.addGoal(7, new HamsterTagGoal(this));
-        this.goalSelector.addGoal(8, new HamsterHideAndSeekGoal(this));
-        this.goalSelector.addGoal(8, new HamsterInterHamsterTagGoal(this));
-        this.goalSelector.addGoal(9, new HamsterFollowParentGoal(this, 1.0D));
-        this.goalSelector.addGoal(10, new HamsterFollowOwnerGoal(this, 1.0D, 4.0F, 16.0F));
-        this.goalSelector.addGoal(
-                11, new HamsterFleeGoal<>(this, LivingEntity.class, 8.0F, 0.75D, 1.5D));
-        this.goalSelector.addGoal(12, new HamsterTemptGoal(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new HamsterTemptGoal(this, 1.0D, false));
+        this.goalSelector.addGoal(2, new HamsterMeleeAttackGoal(this, 1.5D, true));
+        this.goalSelector.addGoal(3, new HamsterSnackOnCropGoal(this));
+        this.goalSelector.addGoal(4, new HamsterSniffForOreGoal(this));
+        this.goalSelector.addGoal(5, new HamsterSnackOnItemGoal(this));
+        this.goalSelector.addGoal(6, new HamsterGoToBedAndSleepGoal(this));
+        this.goalSelector.addGoal(7, new HamsterMateGoal(this, 0.75D));
+        this.goalSelector.addGoal(8, new HamsterTagGoal(this));
+        this.goalSelector.addGoal(9, new HamsterHideAndSeekGoal(this));
+        this.goalSelector.addGoal(9, new HamsterInterHamsterTagGoal(this));
+        this.goalSelector.addGoal(10, new HamsterFollowParentGoal(this, 1.0D));
+        this.goalSelector.addGoal(11, new HamsterFollowOwnerGoal(this, 1.0D, 4.0F, 16.0F));
+        this.goalSelector.addGoal(12, new HamsterFleeGoal<>(this, LivingEntity.class, 8.0F, 0.75D, 1.5D));
         this.goalSelector.addGoal(13, new HamsterSitGoal(this));
         this.goalSelector.addGoal(14, new HamsterSleepGoal(this));
         this.goalSelector.addGoal(15, new HamsterWanderAroundFarGoal(this, 0.75D));
-        this.goalSelector.addGoal(
-                16, new HamsterLookAtEntityGoal(this, Player.class, 2.0F, 0.15F));
+        this.goalSelector.addGoal(16, new HamsterLookAtEntityGoal(this, Player.class, 2.0F, 0.15F));
         this.goalSelector.addGoal(17, new HamsterLookAroundGoal(this));
 
         // --- Target Selector Goals ---
-        this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
-        this.targetSelector.addGoal(3, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(1, new HamsterTrackOwnerAttackerGoal(this));
+        this.targetSelector.addGoal(-2, new HamsterRedstoneFeverTargetGoal(this));
+        this.targetSelector.addGoal(2, new HamsterAttackWithOwnerGoal(this));
+        this.targetSelector.addGoal(3, new HamsterRevengeGoal(this).setAlertOthers());
         this.targetSelector.addGoal(4, new HamsterMenaceTargetGoal(this));
     }
 
@@ -388,6 +432,11 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             @Nullable SpawnGroupData entityData) {
         HamsterLifecycleUtil.initializeSpawn(this, world, spawnReason);
         return super.finalizeSpawn(world, difficulty, spawnReason, entityData);
+    }
+
+    public SpawnGroupData initializeCaveSpawn(ServerLevelAccessor world, DifficultyInstance difficulty) {
+        HamsterLifecycleUtil.initializeSpawn(this, world, EntitySpawnReason.NATURAL, true);
+        return super.finalizeSpawn(world, difficulty, EntitySpawnReason.NATURAL, null);
     }
 
     // --- Persistence ---
@@ -403,6 +452,61 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
         HamsterNbtUtil.readCustomData(this, input);
     }
 
+    // --- Redstone Fever State ---
+    public RedstoneFeverState getRedstoneFeverState() {
+        return this.redstoneFeverState;
+    }
+
+    public FluteProgressState getFluteProgressState() {
+        return this.fluteProgressState;
+    }
+
+    public boolean hasRedstoneFever() {
+        return this.getEntityData().get(REDSTONE_FEVER_VISUAL_STATE) > 0;
+    }
+
+    public int getRedstoneFeverScarVariant() {
+        int visualState = this.getEntityData().get(REDSTONE_FEVER_VISUAL_STATE);
+        return visualState == 0 ? -1 : (visualState - 1) & 3;
+    }
+
+    public int getRedstoneFeverRecoveryStage() {
+        int progressPercent = this.getRedstoneFeverRecoveryPercent();
+        return progressPercent >= 67 ? 2 : progressPercent >= 33 ? 1 : 0;
+    }
+
+    public int getRedstoneFeverRecoveryPercent() {
+        return this.getEntityData().get(REDSTONE_FEVER_VISUAL_STATE) >> 2;
+    }
+
+    public double getSynchronizedRedstoneFeverSeverity() {
+        return 1.0D - this.getRedstoneFeverRecoveryPercent() / 100.0D;
+    }
+
+    public void synchronizeRedstoneFeverVisualState() {
+        // Pack scar and recovery percentage into dedicated tracked state
+        int visualState = 0;
+        if (this.redstoneFeverState.isFevered()) {
+            long required = RedstoneFeverUtil.getRequiredSunlightCureTicks();
+            double progress = required == 0L
+                    ? 0.0D
+                    : (double) this.redstoneFeverState.getSunlightTicks() / required;
+            int progressPercent = Math.clamp((int) Math.floor(progress * 100.0D), 0, 100);
+            visualState = 1 + this.redstoneFeverState.getScarVariant() | progressPercent << 2;
+        }
+        this.getEntityData().set(REDSTONE_FEVER_VISUAL_STATE, visualState);
+        RedstoneFeverUtil.reconcileMovementSpeed(this);
+    }
+
+    public boolean isRedstoneFeverBurstActive() {
+        return this.getEntityData().get(REDSTONE_FEVER_BURST_ACTIVE);
+    }
+
+    public void setRedstoneFeverBurstActive(boolean active) {
+        if (this.level().isClientSide()) return;
+        this.getEntityData().set(REDSTONE_FEVER_BURST_ACTIVE, active);
+    }
+
     // --- Age Transitions ---
     @Override
     protected void ageBoundaryReached() {
@@ -410,11 +514,6 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
         HamsterLifecycleUtil.onGrowUp(this);
     }
 
-    @Override
-    public void setBaby(boolean baby) {
-        this.setAge(
-                baby ? -24000 : 0); // Vanilla logic for setting age based on baby status
-    }
 
     @Nullable
     public UUID getOwnerUUID() {
@@ -431,6 +530,16 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     public void tick() {
         if (this.interactionCooldown > 0) this.interactionCooldown--;
 
+        // Apply the global Redstone Fever gate before AI-disabled presentation or ordinary behavior.
+        if (!this.level().isClientSide()) {
+            RedstoneFeverUtil.enforceFeatureToggle(this);
+        }
+
+        // Pocket rescue must preempt active goals after the long-distance threshold is crossed.
+        if (HamsterMovementUtil.tryOwnerTeleportRescue(this)) {
+            return;
+        }
+
         // --- 1. AI-Disabled Presentation ---
         // Fast-path for AI-disabled statues
         if (this.isNoAi()) {
@@ -442,6 +551,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
         // --- 2. Timers and Pre-Super Behavior ---
         this.tickSchedulersAndTimers();
         this.tickPreSuperBehaviors();
+        HamsterCombatUtil.tickStandardCombat(this);
 
         // --- 3. Vanilla Tick ---
         super.tick();
@@ -472,6 +582,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
         // Clean up trackers
         if (!this.level().isClientSide()) {
+            RedstoneFeverUtil.clearMovementSpeedModifier(this);
             HamsterRenderTracker.onEntityUnload(this.getId());
         }
 
@@ -498,9 +609,15 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     }
 
     public void setAggressionState(AggressionState state) {
+        AggressionState previousState = getAggressionState();
         int val = state.ordinal();
         setHamsterFlag(AGGRESSION_STATE_BIT_1, (val & 1) != 0);
         setHamsterFlag(AGGRESSION_STATE_BIT_2, (val & 2) != 0);
+        HamsterCombatUtil.handleAggressionStateChange(this, previousState, state);
+    }
+
+    public HamsterCombatUtil.StandardCombatState getStandardCombatState() {
+        return standardCombatState;
     }
 
     public void scheduleTask(long executionTick, String debugName, Runnable action) {
@@ -608,6 +725,21 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
         setHamsterFlag(SLEEPING_FLAG, sleeping);
     }
 
+    /**
+     * Returns whether an explicit stay-put state should keep this hamster in place during owner
+     * teleport rescue.
+     *
+     * <p>KO and sulking are sitting-like presentation states, not stay-put commands, so they
+     * remain rescue-eligible.
+     */
+    public boolean shouldStayPutDuringTeleportRescue() {
+        return !isKnockedOut()
+                && !isSulking()
+                && (getHamsterFlag(SITTING_FLAG)
+                        || isRescueSleeping()
+                        || HamsterBedUtil.isSleepingInBed(this));
+    }
+
     public int getAutoEatCooldownTicks() {
         return this.autoEatState.cooldownTicks;
     }
@@ -678,6 +810,47 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
     public void setKnockedOut(boolean knocked_out) {
         setHamsterFlag(KNOCKED_OUT_FLAG, knocked_out);
+        this.knockedOutTimer = knocked_out ? MAX_DISTRESS_DURATION_TICKS : 0;
+    }
+
+    public void wakeUpFromKnockout() {
+        if (!this.isKnockedOut()) return;
+
+        if (!this.level().isClientSide()) {
+            SoundEvent wakeUpSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_WAKE_UP_SOUNDS, this.getRandom());
+            if (wakeUpSound != null) {
+                this.level().playSound(null, this.blockPosition(), wakeUpSound, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            }
+        }
+
+        this.setKnockedOut(false);
+        this.setSitting(false, true);
+        this.triggerAnimOnServer("mainController", "wakeup_from_ko");
+    }
+
+    public void restoreDistressTimers(int knockedOutTimer, int sulkTimer) {
+        this.knockedOutTimer = this.isKnockedOut()
+                ? Mth.clamp(
+                        knockedOutTimer > 0 ? knockedOutTimer : MAX_DISTRESS_DURATION_TICKS,
+                        1,
+                        MAX_DISTRESS_DURATION_TICKS)
+                : 0;
+        this.sulkTimer = this.isSulking()
+                ? Mth.clamp(
+                        sulkTimer > 0 ? sulkTimer : getRandomSulkingDuration(),
+                        1,
+                        MAX_DISTRESS_DURATION_TICKS)
+                : 0;
+    }
+
+    /**
+     * Clears temporary distress before a rescued hamster is reintroduced beside its owner.
+     * This intentionally bypasses normal wake-up feedback so teleport rescue remains silent.
+     */
+    public void clearDistressForTeleportRescue() {
+        this.setKnockedOut(false);
+        this.setSulking(false);
+        this.setInSittingPose(false);
     }
 
     public String getCurrentDeepSleepAnimationIdFromTracker() {
@@ -750,11 +923,21 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     }
 
     public boolean isDancing() {
-        return getHamsterFlag(IS_DANCING_FLAG);
+        return getDanceStyle() != DanceStyle.NONE;
     }
 
     public void setDancing(boolean dancing) {
-        setHamsterFlag(IS_DANCING_FLAG, dancing);
+        setDanceStyle(dancing ? DanceStyle.BOUNCING : DanceStyle.NONE);
+    }
+
+    public DanceStyle getDanceStyle() {
+        int ordinal = this.entityData.get(DANCE_STYLE);
+        DanceStyle[] styles = DanceStyle.values();
+        return ordinal >= 0 && ordinal < styles.length ? styles[ordinal] : DanceStyle.NONE;
+    }
+
+    public void setDanceStyle(DanceStyle style) {
+        this.entityData.set(DANCE_STYLE, style.ordinal());
     }
 
     public boolean isHiding() {
@@ -841,7 +1024,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
                         600; // Duration for fail particles
                 this.celebrationRuntimeState.sulkEntityEffectTicks =
                         600; // Duration for entity effect particles
-                this.sulkTimer = 160 + this.getRandom().nextInt(80); // 8-12 seconds
+                this.sulkTimer = getRandomSulkingDuration();
             }
         } else {
             // If stopping sulking, ensure all associated timers are also stopped/reset
@@ -935,6 +1118,42 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
     public void setShoulderPet(boolean isShoulderPet) {
         setHamsterFlag(IS_SHOULDER_PET_FLAG, isShoulderPet);
+    }
+
+    public boolean isFluteMountFlight() {
+        return this.entityData.get(FLUTE_MOUNT_FLIGHT);
+    }
+
+    public void setFluteMountFlight(boolean active) {
+        this.entityData.set(FLUTE_MOUNT_FLIGHT, active);
+    }
+
+    public float getFluteMountPitch() {
+        return this.entityData.get(FLUTE_MOUNT_PITCH);
+    }
+
+    public void setFluteMountPitch(float pitch) {
+        this.entityData.set(FLUTE_MOUNT_PITCH, pitch);
+    }
+
+    public boolean isFluteMountResponseActive() {
+        return this.fluteMountResponseActive;
+    }
+
+    public void setFluteMountResponseActive(boolean active) {
+        this.fluteMountResponseActive = active;
+        if (this.goalSelector != null) {
+            if (active) {
+                this.goalSelector.disableControlFlag(Goal.Flag.LOOK);
+                for (WrappedGoal goal : this.goalSelector.getAvailableGoals()) {
+                    if (goal.isRunning() && goal.getFlags().contains(Goal.Flag.LOOK)) {
+                        goal.stop();
+                    }
+                }
+            } else {
+                this.goalSelector.enableControlFlag(Goal.Flag.LOOK);
+            }
+        }
     }
 
     public boolean isWanderModeActive() {
@@ -1107,7 +1326,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
      * True any time the hamster is falling, unless swimming, sitting or in the startup grace
      * period.
      */
-    public boolean shouldRenderFlying() {
+    public boolean shouldRenderFalling() {
         if (this.isOrderedToSit() || this.isInWater() || this.isInLava()) return false;
 
         // Prevent flying when bobbing on the water surface
@@ -1164,6 +1383,14 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     }
 
     // --- Equipment and Inventory API ---
+    public boolean isArmorVisible() {
+        return this.entityData.get(ARMOR_VISIBLE);
+    }
+
+    public void setArmorVisible(boolean visible) {
+        this.entityData.set(ARMOR_VISIBLE, visible);
+    }
+
     public ItemStack getArmorStack() {
         return this.entityData.get(TRACKED_ARMOR_STACK);
     }
@@ -1447,6 +1674,10 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     // --- Combat Callbacks ---
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (source.is(DamageTypes.DROWN) && HamsterPlacementUtil.tryDrowningRescue(this)) {
+            return false;
+        }
+
         // --- 1. Suffocation Rescue Trigger ---
         // If hamster starts suffocating, trigger self-rescue teleport logic in tick()
         if (source.is(DamageTypes.IN_WALL)) {
@@ -1497,6 +1728,16 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
         if (this.interactionCooldown > 0) return InteractionResult.PASS;
 
         ItemStack stack = player.getItemInHand(hand);
+        if (hand == InteractionHand.MAIN_HAND && stack.getItem() instanceof AcornFluteItem flute) {
+            if (!this.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+                FlutePerformanceManager.startPerformance(serverPlayer, stack, flute.variant());
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // Fever blocks food, taming, play, and other ordinary interaction paths
+        if (this.hasRedstoneFever()) return InteractionResult.PASS;
+
         Level world = this.level();
 
         // --- 2. Global Interactions ---
@@ -1535,6 +1776,9 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             result = HamsterInteractionUtil.handleMouthItemReturn(this, player, hand);
             if (result != InteractionResult.PASS) return result;
 
+            result = HamsterInteractionUtil.handleAggressionToggle(this, player, stack, hand);
+            if (result != InteractionResult.PASS) return result;
+
             result = HamsterInteractionUtil.handleAccessoryInteraction(this, player, stack, hand);
             if (result != InteractionResult.PASS) return result;
 
@@ -1545,9 +1789,6 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             if (result != InteractionResult.PASS) return result;
 
             result = HamsterInteractionUtil.handleShoulderMount(this, player, stack, hand);
-            if (result != InteractionResult.PASS) return result;
-
-            result = HamsterInteractionUtil.handleAggressionToggle(this, player, stack, hand);
             if (result != InteractionResult.PASS) return result;
 
             result = HamsterInteractionUtil.handleInventoryOpen(this, player, hand);
@@ -1822,10 +2063,10 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        if (this.getAggressionState() == AggressionState.PACIFIST) {
-            return false;
+        if (this.hasRedstoneFever()) {
+            return RedstoneFeverUtil.isEligibleFeverTarget(this, target) && super.canAttack(target);
         }
-        return super.canAttack(target);
+        return HamsterCombatUtil.canAcquireTarget(this, target) && super.canAttack(target);
     }
 
     @Override
@@ -1839,58 +2080,23 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
      */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        // --- 1. Pacifist Mode ---
-        if (this.getAggressionState() == AggressionState.PACIFIST && target != null) {
-            super.setTarget(null);
-            return;
-        }
-
-        // --- 2. Check if Tamed and Has Owner ---
-        if (this.isTame() && this.getOwner() != null) {
-            LivingEntity owner = this.getOwner();
-            UUID ownerUuid = owner.getUUID();
-
-            boolean preventTargeting = false;
-
-            // Check TameableEntity
-            if (target instanceof TamableAnimal tameablePet) {
-                EntityReference<LivingEntity> ownerReference = tameablePet.getOwnerReference();
-                UUID petOwnerUuid = ownerReference == null ? null : ownerReference.getUUID();
-                if (petOwnerUuid != null && petOwnerUuid.equals(ownerUuid) && tameablePet != this) {
-                    // AdorableHamsterPets.LOGGER.debug("[setTarget] Proposed target is a
-                    // TameableEntity owned by the same player. Preventing targeting.");
-                    preventTargeting = true;
-                }
-            }
-            // Check AbstractHorseEntity
-            else if (target instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horsePet) {
-                Entity horseOwnerEntity = horsePet.getOwner();
-                if (horseOwnerEntity != null && horseOwnerEntity.getUUID().equals(ownerUuid)) {
-                    // AdorableHamsterPets.LOGGER.debug("[setTarget] Proposed target is an
-                    // AbstractHorseEntity owned by the same player. Preventing targeting.");
-                    preventTargeting = true;
-                }
-            }
-            // General Ownable Check (fallback)
-            else if (target instanceof TraceableEntity ownableFallback) {
-                Entity fallbackOwnerEntity = ownableFallback.getOwner();
-                if (fallbackOwnerEntity != null
-                        && fallbackOwnerEntity.getUUID().equals(ownerUuid)
-                        && ownableFallback != this) {
-                    // AdorableHamsterPets.LOGGER.debug("[setTarget] Proposed target is an Ownable
-                    // (fallback) owned by the same player. Preventing targeting.");
-                    preventTargeting = true;
-                }
-            }
-
-            if (preventTargeting) {
+        if (this.hasRedstoneFever()) {
+            if (target != null && !RedstoneFeverUtil.isEligibleFeverTarget(this, target)) {
                 super.setTarget(null);
                 return;
             }
+            // Preserve fever-selected targets without Standard combat-window filtering
+            super.setTarget(target);
+            return;
         }
-
-        // --- 3. Default Behavior ---
+        LivingEntity previousTarget = getTarget();
+        if (target != null && !HamsterCombatUtil.canAcquireTarget(this, target)) {
+            super.setTarget(null);
+            HamsterCombatUtil.acceptTarget(this, previousTarget, null);
+            return;
+        }
         super.setTarget(target);
+        HamsterCombatUtil.acceptTarget(this, previousTarget, target);
     }
 
     // --- Taming and Breeding ---
@@ -1898,6 +2104,9 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     public void setTame(boolean tamed, boolean updateAttributes) {
         // --- Tamed State and Attributes ---
         super.setTame(tamed, updateAttributes);
+        if (tamed && this.hasRedstoneFever()) {
+            RedstoneFeverUtil.cureAdministratively(this);
+        }
         if (tamed) {
             this.getAttribute(Attributes.MAX_HEALTH)
                     .setBaseValue(Configs.AHP_MAIN.tamedMaxHealth.get());
@@ -2005,8 +2214,9 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     @Override
     public void playAmbientSound() {
         SoundEvent soundEvent = this.getAmbientSound();
-        // Check if the selected sound is a begging sound
-        if (soundEvent != null && HamsterSoundUtil.isBeggingSound(soundEvent)) {
+        if (soundEvent != null && HamsterSoundUtil.isRedstoneFeverSnort(soundEvent)) {
+            this.playSound(soundEvent, 0.4F, this.getVoicePitch() * 1.5F);
+        } else if (soundEvent != null && HamsterSoundUtil.isBeggingSound(soundEvent)) {
             // If it's a begging sound, play it with lower volume
             this.playSound(soundEvent, 0.8F, this.getVoicePitch());
         } else {
@@ -2125,7 +2335,20 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             this.sleepRuntimeState.napInBedDurationTimer--;
         if (this.localSpawnImmunityTicks > 0) this.localSpawnImmunityTicks--;
 
-        // --- 3. Sulking Timer ---
+        // --- 3. Distress Timers ---
+        if (this.knockedOutTimer > MAX_DISTRESS_DURATION_TICKS) {
+            this.knockedOutTimer = MAX_DISTRESS_DURATION_TICKS;
+        }
+        if (this.knockedOutTimer > 0) {
+            this.knockedOutTimer--;
+            if (this.knockedOutTimer == 0 && this.isKnockedOut() && !this.level().isClientSide()) {
+                this.wakeUpFromKnockout();
+            }
+        }
+
+        if (this.sulkTimer > MAX_DISTRESS_DURATION_TICKS) {
+            this.sulkTimer = MAX_DISTRESS_DURATION_TICKS;
+        }
         if (this.sulkTimer > 0) {
             this.sulkTimer--;
             if (this.sulkTimer == 0 && this.isSulking() && !this.level().isClientSide()) {
@@ -2148,6 +2371,11 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
                                 1.5f);
             }
         }
+    }
+
+    private int getRandomSulkingDuration() {
+        return MIN_SULKING_DURATION_TICKS
+                + this.getRandom().nextInt(MAX_DISTRESS_DURATION_TICKS - MIN_SULKING_DURATION_TICKS + 1);
     }
 
     private void tickPreSuperBehaviors() {
@@ -2200,14 +2428,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
                     if (serverPlayer.containerMenu == serverPlayer.inventoryMenu
                             && serverPlayer.isShiftKeyDown()) {
                         // Ensure hamster is in a pet-able state & within 5 blocks
-                        if (!this.isShoulderPet()
-                                && !this.isNoAi()
-                                && !this.isSleeping()
-                                && !this.isKnockedOut()
-                                && !this.isSulking()
-                                && !this.isCelebratingDiamond()
-                                && !this.isCelebratingBaby()
-                                && !this.isFrozenMovement()
+                        if (HamsterInteractionUtil.canBePetted(this)
                                 && this.distanceToSqr(serverPlayer) < 25.0) {
                             // Verify player is looking at hamster
                             if (EntityTargetingUtil.isLookingAt(serverPlayer, this, 5.0, 0)) {
@@ -2348,6 +2569,9 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
     private void tickServerLifecycle() {
         Level world = this.level();
         if (!world.isClientSide()) {
+            RedstoneFeverUtil.reconcileMovementSpeed(this);
+            // Fever transitions, rescue credit, audio, and particles remain server-authoritative
+            RedstoneFeverUtil.tick(this);
 
             // --- 1. Age ---
             //   1 real day = 86,400s * 20 MC ticks/s = 1,728,000 MC ticks
@@ -2730,11 +2954,32 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
         if (world.isClientSide() && this.hasGreenBeanBuff()) {
             if (this.random.nextInt(2) == 0) {
                 ParticleEffectsUtil.spawnMotionTrail(
-                        this, ParticleTypes.WHITE_SMOKE, 3, 1.4, 0.025, 1.7, 0.17);
+                        this, ParticleTypes.WHITE_SMOKE,
+                        3,
+                        0.5D,
+                        1.4D,
+                        0.025D,
+                        1.7D,
+                        0.17D
+                );
             }
         }
 
-        // --- 3. Taunting Particles ---
+        // --- 3. Redstone Fever Particles ---
+        if (world.isClientSide() && this.hasRedstoneFever()
+                && this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6) {
+            ParticleEffectsUtil.spawnMotionTrail(
+                    this, new DustParticleOptions(0xD90D05, 1.0F),
+                    2,
+                    0.25D,
+                    2.0D,
+                    0.15D,
+                    1.7D,
+                    0.35D
+            );
+        }
+
+        // --- 4. Taunting Particles ---
         if (this.isTaunting()) {
             if (this.random.nextInt(7) == 0) {
                 ParticleEffectsUtil.spawnParticlesOnEntity(
@@ -2742,13 +2987,23 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             }
         }
 
-        // --- 4. Fall Pitch Interpolation ---
+        // --- 5. Fall Pitch Interpolation ---
         if (world.isClientSide()) {
+            this.prevClientFluteMountPitch = this.clientFluteMountPitch;
+            if (this.isFluteMountFlight()) {
+                this.clientFluteMountFlight = true;
+                this.clientFluteMountPitch +=
+                        (this.getFluteMountPitch() - this.clientFluteMountPitch) * 0.45F;
+            } else {
+                this.clientFluteMountFlight = false;
+                this.clientFluteMountPitch += (0.0F - this.clientFluteMountPitch) * 0.35F;
+            }
+
             // Capture state for interpolation before modification
             this.prevClientFallPitchProgress = this.clientFallPitchProgress;
 
             // Determine whether to pitch down
-            if (this.shouldRenderFlying()) {
+            if (this.shouldRenderFalling()) {
                 // Ease in pitch for natural falls
                 this.clientFallPitchProgress += 1.0f / NORMAL_FALL_PITCH_DURATION;
             } else {
@@ -2760,7 +3015,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
             this.clientFallPitchProgress =
                     Mth.clamp(this.clientFallPitchProgress, 0.0f, 1.0f);
 
-            // --- 5. Swim Pitch Interpolation ---
+            // --- 6. Swim Pitch Interpolation ---
             this.prevClientSwimPitch = this.clientSwimPitch;
 
             if (this.isInWater() || this.isInLava()) {
@@ -2783,25 +3038,19 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
         // --- 1. Jukebox Dancing ---
         if (!world.isClientSide() && this.tickCount % 20 == 0) {
-            boolean dancing = false;
+            DanceStyle danceStyle = DanceStyle.NONE;
             boolean isSniffingForOre =
                     this.getActiveCustomGoalName()
                             .startsWith(HamsterSniffForOreGoal.class.getSimpleName());
 
-            if (!this.isOrderedToSit()
-                    && !this.isSleeping()
-                    && !this.isKnockedOut()
-                    && !this.isSulking()
+            if (!HamsterMovementUtil.shouldNotMove(this)
                     && !this.isPlayingTag()
-                    && !this.isFrozenMovement()
-                    && !this.isCelebratingBaby()
-                    && !this.isCelebratingDiamond()
                     && !isSniffingForOre) {
-                dancing = HamsterAIUtil.isDancingSongPlayingNearby(this);
+                danceStyle = HamsterAIUtil.getNearbyDanceStyle(this);
             }
 
-            if (this.isDancing() != dancing) {
-                this.setDancing(dancing);
+            if (this.getDanceStyle() != danceStyle) {
+                this.setDanceStyle(danceStyle);
             }
         }
 

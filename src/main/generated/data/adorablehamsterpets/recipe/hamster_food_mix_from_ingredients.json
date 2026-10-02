@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:carrot",
+    "P": "minecraft:pumpkin_seeds",
+    "S": "#c:sunflower_seeds",
+    "W": "minecraft:wheat_seeds"
+  },
+  "pattern": [
+    "SSS",
+    "PCP",
+    "WWW"
+  ],
+  "result": {
+    "count": 4,
+    "id": "adorablehamsterpets:hamster_food_mix"
+  }
+}

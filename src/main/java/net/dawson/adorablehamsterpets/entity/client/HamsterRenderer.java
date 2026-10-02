@@ -63,16 +63,18 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
         super(context, new HamsterModel());
         this.shadowRadius = ADULT_SHADOW_RADIUS;
         withRenderLayer(new MouthItemLayer(context));
+        withRenderLayer(new RedstoneFeverEyesRenderLayer(this));
     }
 
     @Override
     public void addRenderData(HamsterEntity entity, Void relatedObject, LivingEntityRenderState renderState, float partialTick) {
         ItemStack armor = entity.getArmorStack();
         boolean armorVisible = Configs.AHP_MAIN.enableArmorVisuals
+                && entity.isArmorVisible()
                 && !armor.isEmpty()
                 && armor.getItem() instanceof HamsterArmorItem;
         boolean showHat = entity.getAccessoryStack().is(ModItems.ACORN_HAT.get())
-                || (armor.is(ModItems.HAMSTER_ARMOR_ACORN.get()) && Configs.AHP_MAIN.renderAcornHat.get());
+                || (armorVisible && armor.is(ModItems.HAMSTER_ARMOR_ACORN.get()) && Configs.AHP_MAIN.renderAcornHat.get());
 
         float ageProgress = entity.isBaby()
                 ? 1.0F - Math.abs(entity.getEntityData().get(HamsterEntity.EXACT_AGE)) / 24000.0F
@@ -83,7 +85,11 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
 
         float pitch = 0.0F;
         Vec3 velocity = entity.getDeltaMovement();
-        if (entity.isProjectileDummy) {
+        if (entity.clientFluteMountFlight) {
+            pitch = Mth.lerp(partialTick, entity.prevClientFluteMountPitch, entity.clientFluteMountPitch);
+        } else if (entity.isFluteMountFlight()) {
+            pitch = entity.getFluteMountPitch();
+        } else if (entity.isProjectileDummy) {
             double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
             pitch = (float) Math.atan2(velocity.y, horizontalSpeed);
         } else if (entity.isInWater() || entity.isInLava()) {
@@ -123,6 +129,19 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
                     bodyRot));
         }
 
+        Vec3 tremor = Vec3.ZERO;
+        float feverRoll = 0.0F;
+        if (entity.hasRedstoneFever() && !entity.isRedstoneFeverBurstActive() && !IS_RENDERING_IN_GUI.get()) {
+            double severity = entity.getSynchronizedRedstoneFeverSeverity();
+            double time = entity.level().getGameTime() + partialTick;
+            double pulse = net.dawson.adorablehamsterpets.util.RedstoneFeverUtil.getTremorSpike(time, entity.getUUID());
+            double amplitude = pulse * 0.015D * severity;
+            double phase = entity.getUUID().hashCode() * 0.61803398875D;
+            tremor = new Vec3(Math.sin(time * 4.73D + phase) * amplitude, 0,
+                    Math.cos(time * 4.39D + phase) * amplitude);
+            feverRoll = (float) (Math.toRadians(2.5D) * pulse * severity * Math.sin(time * 4.17D + phase));
+        }
+
         renderState.addGeckolibData(HamsterModel.RENDER_DATA, new HamsterModel.RenderData(
                 HamsterTextureUtil.getHamsterTexture(entity),
                 entity.getId(),
@@ -145,7 +164,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
                 velocity,
                 List.copyOf(passengers),
                 entity.particleEffectId,
-                entity.soundEffectId));
+                entity.soundEffectId, tremor, feverRoll));
     }
 
     @Override
@@ -164,7 +183,8 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
         super.adjustRenderPose(renderPass);
         HamsterModel.RenderData data = renderPass.getGeckolibData(HamsterModel.RENDER_DATA);
         if (data != null) {
-            renderPass.poseStack().translate(0.0, data.groundYOffset(), 0.0);
+            renderPass.poseStack().translate(data.feverTremor().x, data.groundYOffset(), data.feverTremor().z);
+            renderPass.poseStack().rotate(Axis.ZP.rotation(data.feverRoll()));
         }
     }
 
@@ -245,7 +265,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
                     1.0F / Math.max(data.scaleY(), 1.0e-6F),
                     1.0F / Math.max(data.baseScale(), 1.0e-6F));
             poseStack.translate(passenger.seatOffset().x, passenger.seatOffset().y, passenger.seatOffset().z);
-            poseStack.mulPose(Axis.YP.rotationDegrees(passenger.bodyRot() - 180.0F));
+            poseStack.rotate(Axis.YP.rotationDegrees(passenger.bodyRot() - 180.0F));
 
             IS_RENDERING_PASSENGER.set(true);
             try {
@@ -374,6 +394,7 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
                     NetworkManager.sendToServer(new HamsterAnimationSoundPayload(entityId, soundId));
                 }
             }
+            case "hamster_sneeze_sound" -> playRandom(hamster, ModSounds.HAMSTER_SNEEZE_SOUNDS, 0.6F, 1.0F);
             case "hamster_spit_sound" -> playSound(hamster, SoundEvents.LLAMA_SPIT, 0.4F, 2.0F);
             case "hamster_sniff_sound" -> playRandom(hamster, ModSounds.HAMSTER_DIAMOND_SNIFF_SOUNDS,
                     1.0F, hamster.getHamsterVoicePitch());

@@ -45,12 +45,12 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider arg) {
         // 1. Define Hamster Armor Group
-        valueLookupBuilder(HAMSTER_ARMOR_ENCHANTABLE)
-                .add(ModItems.HAMSTER_ARMOR_ACORN.get())
-                .add(ModItems.HAMSTER_ARMOR_IRON.get())
-                .add(ModItems.HAMSTER_ARMOR_GOLD.get())
-                .add(ModItems.HAMSTER_ARMOR_DIAMOND.get())
-                .add(ModItems.HAMSTER_ARMOR_NETHERITE.get());
+        builder(HAMSTER_ARMOR_ENCHANTABLE)
+                .add(ModItems.HAMSTER_ARMOR_ACORN.get().builtInRegistryHolder().key())
+                .add(ModItems.HAMSTER_ARMOR_IRON.get().builtInRegistryHolder().key())
+                .add(ModItems.HAMSTER_ARMOR_GOLD.get().builtInRegistryHolder().key())
+                .add(ModItems.HAMSTER_ARMOR_DIAMOND.get().builtInRegistryHolder().key())
+                .add(ModItems.HAMSTER_ARMOR_NETHERITE.get().builtInRegistryHolder().key());
 
         // 2. Add to Vanilla Durability (Enables Unbreaking/Mending)
         builder(ItemTags.DURABILITY_ENCHANTABLE)
@@ -70,10 +70,6 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         builder(SOUL_SPEED_SUPPORTED)
                 .addOptionalTag(ItemTags.FOOT_ARMOR_ENCHANTABLE)
                 .addTag(HAMSTER_ARMOR_ENCHANTABLE);
-
-        // 6. Lectern Books Wrapper
-        valueLookupBuilder(ItemTags.LECTERN_BOOKS)
-                .add(ModItems.HAMSTER_GUIDE_BOOK.get());
 
         // 7. Vanilla Trimmable Armor Wrapper
         builder(ItemTags.TRIMMABLE_ARMOR)

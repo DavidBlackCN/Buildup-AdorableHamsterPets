@@ -20,17 +20,17 @@
       "trigger": "minecraft:player_interacted_with_entity",
       "conditions": {
         "item": {
-          "items": ["adorablehamsterpets:acorn_hat"]
+          "items": [
+            "adorablehamsterpets:acorn_hat"
+          ]
         },
-        "entity": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "type": "adorablehamsterpets:hamster"
-            }
-          }
-        ]
+        "entity": {
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "adorablehamsterpets:hamster"
+          },
+          "type": "minecraft:entity_properties"
+        }
       }
     }
   }

@@ -1,0 +1,10 @@
+// Boots the dedicated-server entrypoint without creating a world or accepting the EULA.
+// Usage: gradlew runServer -I tools/server-init-probe.gradle [-PwithModonomicon]
+allprojects {
+    afterEvaluate {
+        extensions.getByName("loom").runs.named("server") {
+            runDir "build/guidebook-server-probe"
+            programArg "--initSettings"
+        }
+    }
+}

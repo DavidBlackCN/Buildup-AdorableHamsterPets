@@ -1,0 +1,106 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/tree_heist_and_armor",
+  "name": "book.adorablehamsterpets.entry.tree_heist_and_armor",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "adorablehamsterpets:acorn_shard",
+  "x": 0,
+  "y": 0,
+  "sort_number": 1,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "intro",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:spotlight",
+      "id": "acorn",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor.page2.header",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page2.body",
+      "item": {
+        "id": "adorablehamsterpets:acorn"
+      }
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "acorn_armor",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page3.body",
+      "title1": "book.adorablehamsterpets.entry.tree_heist_and_armor.page3.header",
+      "recipe_id_1": "adorablehamsterpets:hamster_armor_acorn"
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_4",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page4_image_caption",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/acorn_armor/hamster_wearing_armor.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "enchanting",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor.page5.header",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page5.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "enchanting_advanced",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor.page6.header",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page6.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:smithing_recipe",
+      "id": "upgrades",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page7.body",
+      "title1": "book.adorablehamsterpets.entry.tree_heist_and_armor.page7.header",
+      "recipe_id_1": "adorablehamsterpets:hamster_armor_netherite_smithing"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "perks",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor.page8.header",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page8.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "diamond_perk",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor.page9.header",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page9.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_10",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page10_image_caption",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/acorn_armor/hamsters_wearing_diamond_armor.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "economy",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor.page11.header",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page11.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "config",
+      "title": "book.adorablehamsterpets.entry.tree_heist_and_armor.page12.header",
+      "text": "book.adorablehamsterpets.entry.tree_heist_and_armor.page12.body",
+      "show_title_separator": true
+    }
+  ]
+}

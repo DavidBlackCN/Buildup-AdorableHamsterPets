@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/cheek_pouches",
+  "name": "book.adorablehamsterpets.entry.cheek_pouches",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "minecraft:bundle",
+  "x": 0,
+  "y": 0,
+  "sort_number": 2,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.cheek_pouches",
+      "text": "book.adorablehamsterpets.entry.cheek_pouches.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.cheek_pouches.page2.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "equipment_slots",
+      "title": "book.adorablehamsterpets.entry.cheek_pouches.page3.header",
+      "text": "book.adorablehamsterpets.entry.cheek_pouches.page3.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_4",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.cheek_pouches.page4.body"
+    }
+  ]
+}

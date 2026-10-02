@@ -1,0 +1,37 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:loot_and_scavenging/world_loot",
+  "name": "book.adorablehamsterpets.entry.world_loot",
+  "category": "adorablehamsterpets:loot_and_scavenging",
+  "icon": "minecraft:filled_map",
+  "x": 0,
+  "y": 0,
+  "sort_number": 0,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "basic_loot",
+      "title": "book.adorablehamsterpets.entry.world_loot",
+      "text": "book.adorablehamsterpets.entry.world_loot.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "rare_loot",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.world_loot.page2.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "legendary_loot",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.world_loot.page3.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "configuration",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.world_loot.page4.body"
+    }
+  ]
+}

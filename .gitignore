@@ -41,7 +41,7 @@
 *-all.jar
 
 # Generated data and resources
-**/src/main/generated/
+**/src/main/generated/.cache/
 
 # =================================================
 # Logs and other temporary files
@@ -79,3 +79,8 @@ graph.json
 /GEMINI.md
 /QWEN.md
 /.github/copilot-instructions.md
+
+# Local IDE compilation and migration scratch files
+/bin/
+/tools/port-work/
+*.rej

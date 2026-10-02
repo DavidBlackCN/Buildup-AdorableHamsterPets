@@ -1,5 +1,7 @@
 package net.dawson.adorablehamsterpets.util;
 
+import net.minecraft.world.entity.LivingEntity;
+
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.config.Configs;
@@ -23,6 +25,8 @@ import java.util.Optional;
  * Encapsulates movement mathematics for fleeing and taunting behaviors.
  */
 public final class HamsterMovementUtil {
+
+    private static final double POCKET_RESCUE_DISTANCE_SQUARED = 1024.0D; // 32-block rescue threshold
 
     private HamsterMovementUtil() {}
 
@@ -88,7 +92,7 @@ public final class HamsterMovementUtil {
         BlockPos nearestLand = null;
         double nearestDistSq = Double.MAX_VALUE;
 
-        for (BlockPos checkPos : BlockPos.withinManhattan(startPos, radius, radius, radius)) {
+        for (BlockPos checkPos : BlockPos.withinBoxByManhattanDistance(startPos, radius, radius, radius)) {
             // Check that block is not submerged and the space above is air/empty
             if (world.getFluidState(checkPos).isEmpty() && world.getFluidState(checkPos.above()).isEmpty()) {
                 // Check if valid surface
@@ -173,21 +177,54 @@ public final class HamsterMovementUtil {
     }
 
     /**
+     * Determines if a hamster is in a state that universally forbids self-directed locomotion.
+     *
+     * @param hamster The hamster to check.
+     * @return True if the hamster should not move under its own AI.
+     */
+    public static boolean shouldNotMove(HamsterEntity hamster) {
+        return shouldNotMove(
+                hamster.isNoAi(),
+                hamster.isOrderedToSit(),
+                hamster.isFrozenMovement(),
+                hamster.isFluteMountResponseActive(),
+                hamster.isCelebratingBaby(),
+                hamster.isCelebratingDiamond());
+    }
+
+    static boolean shouldNotMove(
+            boolean aiDisabled,
+            boolean sitting,
+            boolean frozenMovement,
+            boolean fluteMountResponseActive,
+            boolean celebratingBaby,
+            boolean celebratingDiamond) {
+        return aiDisabled
+                || sitting
+                || frozenMovement
+                || fluteMountResponseActive
+                || celebratingBaby
+                || celebratingDiamond;
+    }
+
+    /**
      * Determines if the hamster is in a state that forbids following another entity.
      *
      * @param hamster The hamster to check.
      * @return True if the hamster should not follow, false otherwise.
      */
     public static boolean shouldNotFollow(HamsterEntity hamster) {
-        return hamster.isOrderedToSit() ||
-                hamster.isSleeping() ||
-                hamster.isKnockedOut() ||
-                hamster.isSulking() ||
-                hamster.isCelebratingDiamond() ||
-                hamster.isFrozenMovement() ||
-                hamster.isPlayingTag() ||
-                hamster.isCelebratingBaby() ||
-                hamster.isWanderModeActive();
+        return shouldNotFollow(
+                shouldNotMove(hamster),
+                hamster.isPlayingTag(),
+                hamster.isWanderModeActive());
+    }
+
+    static boolean shouldNotFollow(
+            boolean shouldNotMove,
+            boolean playingTag,
+            boolean wanderModeActive) {
+        return shouldNotMove || playingTag || wanderModeActive;
     }
 
     /**
@@ -218,19 +255,60 @@ public final class HamsterMovementUtil {
     }
 
     /**
+     * Determines whether long-distance owner rescue should preempt the hamster's current AI goal.
+     * Ordinary follow-distance teleports remain governed by the normal goal priority system.
+     */
+    public static boolean shouldPrioritizeOwnerRescue(HamsterEntity hamster, Entity owner) {
+        return !hamster.isLeashed()
+                && !hamster.isPassenger()
+                && hamster.distanceToSqr(owner) > POCKET_RESCUE_DISTANCE_SQUARED;
+    }
+
+    /**
+     * Runs the owner pocket-rescue check before ordinary AI goals can hold the movement control.
+     *
+     * @param hamster The hamster to check.
+     * @return True when the hamster was queued for pocket rescue and discarded.
+     */
+    public static boolean tryOwnerTeleportRescue(HamsterEntity hamster) {
+        if (hamster.level().isClientSide()
+                || !Configs.AHP_MAIN.enableTeleportRescue
+                || !hamster.isTame()
+                || hamster.shouldStayPutDuringTeleportRescue()
+                || hamster.isWanderModeActive()
+                || hamster.isShoulderPet()) {
+            return false;
+        }
+
+        LivingEntity owner = hamster.getOwner();
+        if (owner == null
+                || owner.level() != hamster.level()
+                || !owner.isAlive()
+                || !shouldPrioritizeOwnerRescue(hamster, owner)) {
+            return false;
+        }
+
+        return tryTeleportTo(hamster, owner, true) == TeleportResult.QUEUED_POCKET_RESCUE;
+    }
+
+    /**
      * Attempts to safely teleport the hamster to the target entity using a safe placement algorithm.
      * Intercepts long-distance AI teleports to prevent vanilla chunk tracking race conditions causing Server/Client desync.
      *
      * @param hamster The hamster to teleport.
      * @param target  The target entity to teleport to.
      */
-    public static void tryTeleportTo(HamsterEntity hamster, Entity target) {
+    public static TeleportResult tryTeleportTo(HamsterEntity hamster, Entity target) {
+        return tryTeleportTo(hamster, target, true);
+    }
+
+    public static TeleportResult tryTeleportTo(HamsterEntity hamster, Entity target, boolean allowPocketRescue) {
         Level world = hamster.level();
-        if (world.isClientSide()) return;
+        if (world.isClientSide()) return TeleportResult.FAILED;
 
         // --- Sledgehammer Server/Client Sync ---
         // Force Pocket Rescue Protocol for teleports more than 32 blocks
-        if (Configs.AHP_MAIN.enableTeleportRescue && hamster.distanceToSqr(target) > 1024.0) {
+        if (allowPocketRescue && Configs.AHP_MAIN.enableTeleportRescue && hamster.distanceToSqr(target) > POCKET_RESCUE_DISTANCE_SQUARED) {
             Player ownerPlayer = null;
 
             if (target instanceof Player playerTarget) {
@@ -251,7 +329,7 @@ public final class HamsterMovementUtil {
                 accessor.ahp$setTransitTimer(15); // Wait 15 ticks for client to load
                 hamster.discard();
                 AdorableHamsterPets.LOGGER.debug("[Teleport Rescue Protocol] Hamster {} intercepted. (Without this, any babies currently following {} would now be invisible).", hamster.getId(), hamster.getId());
-                return; // Abort vanilla teleport
+                return TeleportResult.QUEUED_POCKET_RESCUE;
             }
         }
 
@@ -263,9 +341,14 @@ public final class HamsterMovementUtil {
 
         Optional<BlockPos> safePosOpt = HamsterPlacementUtil.findSafeSpawnPosition(searchStart, world, 3, hamster);
 
-        safePosOpt.ifPresent(safePos -> {
-            hamster.snapTo(safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5, hamster.getYRot(), hamster.getXRot());
-            hamster.getNavigation().stop();
-        });
+        if (safePosOpt.isEmpty()) return TeleportResult.FAILED;
+        BlockPos safePos = safePosOpt.get();
+        hamster.snapTo(safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5, hamster.getYRot(), hamster.getXRot());
+        hamster.getNavigation().stop();
+        return TeleportResult.TELEPORTED;
+    }
+
+    public enum TeleportResult {
+        TELEPORTED, QUEUED_POCKET_RESCUE, FAILED
     }
 }

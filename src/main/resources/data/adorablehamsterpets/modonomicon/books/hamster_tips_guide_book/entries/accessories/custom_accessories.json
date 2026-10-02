@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:accessories/custom_accessories",
+  "name": "book.adorablehamsterpets.entry.custom_accessories",
+  "category": "adorablehamsterpets:accessories",
+  "icon": "minecraft:dragon_breath",
+  "x": 0,
+  "y": 0,
+  "sort_number": 0,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.custom_accessories",
+      "text": "book.adorablehamsterpets.entry.custom_accessories.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.custom_accessories.page2.body"
+    }
+  ]
+}

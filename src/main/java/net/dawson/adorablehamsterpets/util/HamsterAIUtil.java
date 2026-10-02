@@ -1,5 +1,11 @@
 package net.dawson.adorablehamsterpets.util;
 
+import java.util.ArrayList;
+
+import net.dawson.adorablehamsterpets.flute.DanceSongMatcher;
+
+import net.dawson.adorablehamsterpets.entity.custom.DanceStyle;
+
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
@@ -126,52 +132,32 @@ public final class HamsterAIUtil {
      * Scans for a nearby jukebox actively playing the Cheese Music Disc or any configured
      * custom discs to which the hamster is intended to dance.
      */
-    public static boolean isDancingSongPlayingNearby(HamsterEntity hamster) {
+    public static DanceStyle getNearbyDanceStyle(HamsterEntity hamster) {
         Level world = hamster.level();
 
-        for (BlockPos p : BlockPos.withinManhattan(hamster.blockPosition(), 8, 4, 8)) {
+        for (BlockPos p : BlockPos.withinBoxByManhattanDistance(hamster.blockPosition(), 8, 4, 8)) {
             if (world.getBlockState(p).is(Blocks.JUKEBOX)) {
                 if (world.getBlockEntity(p) instanceof JukeboxBlockEntity jbe) {
                     if (jbe.getSongPlayer().isPlaying() && jbe.getSongPlayer().getSong() != null) {
                         JukeboxSong song = jbe.getSongPlayer().getSong();
 
-                        // Check AHP theme song
-                        SoundEvent currentSong = song.soundEvent().value();
-                        if (currentSong.equals(ModSounds.AHP_THEME_SONG_8_BIT.get()) ||
-                                currentSong.equals(ModSounds.AHP_THEME_SONG_LOW_FI.get()) ||
-                                currentSong.equals(ModSounds.AHP_THEME_SONG_ORCHESTRAL.get())) {
-                            return true;
+                        ItemStack discStack = jbe.getTheItem();
+                        String songDesc = song.description().getString().toLowerCase(Locale.ROOT);
+                        String itemName = discStack.getHoverName().getString().toLowerCase(Locale.ROOT);
+                        String itemKey = discStack.getItem().getDescriptionId().toLowerCase(Locale.ROOT);
+                        ItemLore lore = discStack.get(DataComponents.LORE);
+                        List<String> searchableText = new ArrayList<>(List.of(songDesc, itemName, itemKey));
+                        if (lore != null) {
+                            for (Component line : lore.lines()) searchableText.add(line.getString());
                         }
-
-                        // Check dynamic config strings
-                        if (!Configs.AHP_ITEMS.dancingMusicDiscStrings.isEmpty()) {
-                            ItemStack discStack = jbe.getTheItem();
-                            String songDesc = song.description().getString().toLowerCase(Locale.ROOT);
-                            String itemName = discStack.getHoverName().getString().toLowerCase(Locale.ROOT);
-                            String itemKey = discStack.getItem().getDescriptionId().toLowerCase(Locale.ROOT);
-
-                            ItemLore lore = discStack.get(DataComponents.LORE);
-
-                            for (String searchStr : Configs.AHP_ITEMS.dancingMusicDiscStrings) {
-                                String lowerSearch = searchStr.toLowerCase(Locale.ROOT);
-
-                                if (songDesc.contains(lowerSearch) || itemName.contains(lowerSearch) || itemKey.contains(lowerSearch)) {
-                                    return true;
-                                }
-
-                                if (lore != null) {
-                                    for (Component line : lore.lines()) {
-                                        if (line.getString().toLowerCase(Locale.ROOT).contains(lowerSearch)) {
-                                            return true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        DanceStyle style = DanceSongMatcher.classify(
+                                Configs.AHP_ITEMS.slowDancingMusicDiscStrings,
+                                Configs.AHP_ITEMS.dancingMusicDiscStrings, searchableText);
+                        if (style != DanceStyle.NONE) return style;
                     }
                 }
             }
         }
-        return false;
+        return DanceStyle.NONE;
     }
 }

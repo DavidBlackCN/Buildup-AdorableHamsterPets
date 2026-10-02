@@ -1,0 +1,54 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_hamster_life/breeding",
+  "name": "book.adorablehamsterpets.entry.breeding",
+  "category": "adorablehamsterpets:the_hamster_life",
+  "icon": "adorablehamsterpets:hamster_spawn_egg",
+  "x": 0,
+  "y": 0,
+  "sort_number": 4,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.breeding.page1.header",
+      "text": "book.adorablehamsterpets.entry.breeding.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "book.adorablehamsterpets.entry.breeding.page2.header",
+      "text": "book.adorablehamsterpets.entry.breeding.page2.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_3",
+      "title": "book.adorablehamsterpets.entry.breeding.page3.header",
+      "text": "book.adorablehamsterpets.entry.breeding.page3.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_4",
+      "title": "book.adorablehamsterpets.entry.breeding.page4.header",
+      "text": "book.adorablehamsterpets.entry.breeding.page4.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_5",
+      "title": "book.adorablehamsterpets.entry.breeding.page5.header",
+      "text": "book.adorablehamsterpets.entry.breeding.page5.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_6",
+      "title": "book.adorablehamsterpets.entry.breeding.page6.header",
+      "text": "book.adorablehamsterpets.entry.breeding.page6.body",
+      "show_title_separator": true
+    }
+  ]
+}

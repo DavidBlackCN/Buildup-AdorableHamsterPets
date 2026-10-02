@@ -33,6 +33,6 @@ public final class HamsterMouthItemOffsets {
         // Rotates the item -90 degrees on its X-axis.
         // This makes the item lay flat, as if the hamster is holding the bottom part
         // of the item in its mouth, with the top of the item sticking out forward
-        matrices.mulPose(Axis.XN.rotationDegrees(90.0F));
+        matrices.rotate(Axis.XN.rotationDegrees(90.0F));
     }
 }

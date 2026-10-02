@@ -1,0 +1,49 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:accessories/flowers",
+  "name": "book.adorablehamsterpets.entry.flowers",
+  "category": "adorablehamsterpets:accessories",
+  "icon": "minecraft:blue_orchid",
+  "x": 0,
+  "y": 0,
+  "sort_number": 1,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.flowers",
+      "text": "book.adorablehamsterpets.entry.flowers.equip.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.flowers.page2.body",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/accessories/accessory_flowers.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_3",
+      "title": "book.adorablehamsterpets.entry.flowers.page3.header",
+      "text": "book.adorablehamsterpets.entry.flowers.page3.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_4",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.flowers.page4.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_5",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.flowers.page5.body"
+    }
+  ]
+}

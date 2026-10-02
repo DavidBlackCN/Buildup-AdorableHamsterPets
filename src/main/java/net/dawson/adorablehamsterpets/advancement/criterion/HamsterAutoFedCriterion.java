@@ -3,9 +3,10 @@ package net.dawson.adorablehamsterpets.advancement.criterion;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.LootContext;
 import java.util.Optional;
@@ -14,8 +15,8 @@ public class HamsterAutoFedCriterion extends SimpleCriterionTrigger<HamsterAutoF
 
     public static final Codec<Conditions> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
-                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("hamster").forGetter(Conditions::hamster)
+                    LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Conditions::player),
+                    LootItemCondition.CODEC.optionalFieldOf("hamster").forGetter(Conditions::hamster)
             ).apply(instance, Conditions::new)
     );
 
@@ -37,13 +38,13 @@ public class HamsterAutoFedCriterion extends SimpleCriterionTrigger<HamsterAutoF
     /**
      * Conditions for the HamsterAutoFedCriterion.
      */
-    public record Conditions(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> hamster)
+    public record Conditions(Optional<Holder<LootItemCondition>> player, Optional<Holder<LootItemCondition>> hamster)
             implements SimpleCriterionTrigger.SimpleInstance {
         public boolean matches(ServerPlayer playerEntity, LootContext hamsterContext) {
-            if (this.player.isPresent() && !this.player.get().matches(EntityPredicate.createContext(playerEntity, playerEntity))) {
+            if (this.player.isPresent() && !this.player.get().value().test(EntityPredicate.createContext(playerEntity, playerEntity))) {
                 return false;
             }
-            return this.hamster.isEmpty() || this.hamster.get().matches(hamsterContext);
+            return this.hamster.isEmpty() || this.hamster.get().value().test(hamsterContext);
         }
     }
 }

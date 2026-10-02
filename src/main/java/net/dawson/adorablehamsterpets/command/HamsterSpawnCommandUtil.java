@@ -103,9 +103,9 @@ public class HamsterSpawnCommandUtil {
             if (mspt > 70.0f) {
                 permState.active = false;
                 long remaining = permState.genomesToSpawn.size() - permState.currentIndex;
-                permState.player.sendSystemMessage(Component.literal("[Hamster Genetics] Safety limit reached. Server milliseconds per tick is " + String.format("%.1f", mspt) + " (max 70.0). Stopping spawn sequence.").withStyle(ChatFormatting.RED));
-                permState.player.sendSystemMessage(Component.literal("[Hamster Genetics] Your server was able to successfully spawn: " + permState.currentIndex + " permutations before dying.").withStyle(ChatFormatting.YELLOW));
-                permState.player.sendSystemMessage(Component.literal("[Hamster Genetics] Total permutations still un-spawned: " + remaining).withStyle(ChatFormatting.YELLOW));
+                permState.player.sendSystemMessage(Component.translatable("command.adorablehamsterpets.spawn.safety_stop", String.format(java.util.Locale.ROOT, "%.1f", mspt)).withStyle(ChatFormatting.RED));
+                permState.player.sendSystemMessage(Component.translatable("command.adorablehamsterpets.spawn.safety_count", permState.currentIndex).withStyle(ChatFormatting.YELLOW));
+                permState.player.sendSystemMessage(Component.translatable("command.adorablehamsterpets.spawn.remaining", remaining).withStyle(ChatFormatting.YELLOW));
                 return;
             }
         }
@@ -116,7 +116,7 @@ public class HamsterSpawnCommandUtil {
         while (spawnedThisTick < 5000 && permState.active) {
             if (permState.currentIndex >= permState.genomesToSpawn.size()) {
                 permState.active = false;
-                permState.player.sendSystemMessage(Component.literal("[Hamster Genetics] Successfully spawned all " + permState.currentIndex + " permutations. RIP your PC.").withStyle(ChatFormatting.GREEN));
+                permState.player.sendSystemMessage(Component.translatable("command.adorablehamsterpets.spawn.complete", permState.currentIndex).withStyle(ChatFormatting.GREEN));
                 return;
             }
 
@@ -150,7 +150,7 @@ public class HamsterSpawnCommandUtil {
             permState.delayTicks = 10;
             if (permState.currentIndex % 10000 == 0) {
                 AdorableHamsterPets.LOGGER.info("[Hamster Genetics] Spawned {} / {} permutations...", permState.currentIndex, permState.genomesToSpawn.size());
-                permState.player.sendSystemMessage(Component.literal(String.format("[Hamster Genetics] Spawned %d / %d permutations...", permState.currentIndex, permState.genomesToSpawn.size())).withStyle(ChatFormatting.WHITE));
+                permState.player.sendSystemMessage(Component.translatable("command.adorablehamsterpets.spawn.progress", permState.currentIndex, permState.genomesToSpawn.size()).withStyle(ChatFormatting.WHITE));
             }
         }
     }
@@ -165,14 +165,14 @@ public class HamsterSpawnCommandUtil {
      */
     public static int executeUndoLastSpawn(CommandSourceStack source) {
         if (lastSpawnBatchId == null) {
-            source.sendSuccess(() -> Component.literal("[Hamster Genetics] No recent spawn command found to undo.").withStyle(ChatFormatting.RED), false);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.undo_none").withStyle(ChatFormatting.RED), false);
             return 0;
         }
 
         // Abort active permutation sequence if that's what is being undone
         if (permState.active && lastSpawnBatchId.equals(permState.batchId)) {
             permState.active = false;
-            source.sendSuccess(() -> Component.literal("[Hamster Genetics] Halted ongoing permutation spawn sequence.").withStyle(ChatFormatting.YELLOW), false);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.halted").withStyle(ChatFormatting.YELLOW), false);
         }
 
         String targetTag = "ahp_batch_" + lastSpawnBatchId;
@@ -198,7 +198,7 @@ public class HamsterSpawnCommandUtil {
         }
 
         final int finalCount = count;
-        source.sendSuccess(() -> Component.literal("[Hamster Genetics] Undid last spawn. Removed " + finalCount + " hamster(s).").withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.undone", finalCount).withStyle(ChatFormatting.GREEN), false);
 
         lastSpawnBatchId = null;
         return 1;
@@ -219,7 +219,7 @@ public class HamsterSpawnCommandUtil {
         String bPalStr = breedPal.equals("none") ? null : breedPal;
 
         if (!HamsterPaletteManager.PALETTE_REGISTRY.containsKey(base)) {
-            source.sendSuccess(() -> Component.literal("[Hamster Genetics] Invalid base palette: " + base), false);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.invalid_palette", base), false);
             return 0;
         }
 
@@ -258,7 +258,7 @@ public class HamsterSpawnCommandUtil {
             }
         }
 
-        source.sendSuccess(() -> Component.literal("[Hamster Genetics] Spawned requested hamster."), false);
+        source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.single"), false);
         return 1;
     }
 
@@ -323,7 +323,7 @@ public class HamsterSpawnCommandUtil {
                 }
             }
         }
-        source.sendSuccess(() -> Component.literal("[Hamster Genetics] Spawned " + genomes.size() + " base variants in a 3D HSB layout."), false);
+        source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.layout_3d", genomes.size()), false);
 
         // Start delay for control instructions
         delayedPromptTicks = 80;
@@ -415,7 +415,7 @@ public class HamsterSpawnCommandUtil {
             rowMaxZ = Math.max(rowMaxZ, groupDepth);
         }
 
-        source.sendSuccess(() -> Component.literal("[Hamster Genetics] Spawned " + genomes.size() + " variants, organized by color group and diluteness."), false);
+        source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.layout_2d", genomes.size()), false);
         return 1;
     }
 
@@ -424,7 +424,7 @@ public class HamsterSpawnCommandUtil {
      */
     public static int executeSpawnRandomGroup(CommandSourceStack source, String countStr, boolean ignoreSafetyLimits, double spacingMultiplier, boolean randomizeSitting, boolean randomizeSleeping, boolean matchPlayerYaw, boolean randomizeYaw, boolean useWildOverlayRulesForBreeding) throws CommandSyntaxException {
         if (permState.active) {
-            source.sendSuccess(() -> Component.literal("[Hamster Genetics] A permutation spawn is already in progress.").withStyle(ChatFormatting.RED), false);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.busy").withStyle(ChatFormatting.RED), false);
             return 0;
         }
 
@@ -438,7 +438,7 @@ public class HamsterSpawnCommandUtil {
                 parsedCount = Integer.parseInt(countStr);
                 if (parsedCount <= 0) throw new NumberFormatException();
             } catch (NumberFormatException e) {
-                source.sendSuccess(() -> Component.literal("[Hamster Genetics] Invalid count. Must be a positive number or 'all_THIS_CAN_BREAK_YOUR_WORLD'.").withStyle(ChatFormatting.RED), false);
+                source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.invalid_count").withStyle(ChatFormatting.RED), false);
                 return 0;
             }
         }
@@ -475,12 +475,12 @@ public class HamsterSpawnCommandUtil {
             }
 
             final int finalParsedCount = parsedCount;
-            source.sendSuccess(() -> Component.literal("[Hamster Genetics] Instantly spawned " + finalParsedCount + " random permutations.").withStyle(ChatFormatting.GREEN), true);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.random", finalParsedCount).withStyle(ChatFormatting.GREEN), true);
             return 1;
         }
 
         // Async batch path for enormous generation requirements
-        source.sendSuccess(() -> Component.literal("[Hamster Genetics] Calculating permutations...").withStyle(ChatFormatting.YELLOW), true);
+        source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.calculating").withStyle(ChatFormatting.YELLOW), true);
 
         final boolean isAll = spawnAll;
         final int finalCount = parsedCount;
@@ -521,11 +521,11 @@ public class HamsterSpawnCommandUtil {
             permState.matchPlayerYaw = matchPlayerYaw;
             permState.randomizeYaw = randomizeYaw;
 
-            source.sendSuccess(() -> Component.literal("[Hamster Genetics] Starting batch-spawn of " + permutations.size() + " permutations in a " + permState.maxCols + " x " + permState.maxCols + " grid (blocks).").withStyle(ChatFormatting.GREEN), true);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.batch", permutations.size(), permState.maxCols, permState.maxCols).withStyle(ChatFormatting.GREEN), true);
             if (!ignoreSafetyLimits) {
-                source.sendSuccess(() -> Component.literal("Safety limits enabled. Command will abort if server MSPT > 70.0.").withStyle(ChatFormatting.YELLOW), false);
+                source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.safety_enabled").withStyle(ChatFormatting.YELLOW), false);
             } else {
-                source.sendSuccess(() -> Component.literal("Safety limits ignored. YOLO.").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), false);
+                source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.spawn.safety_ignored").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), false);
             }
         }, source.getServer());
 
@@ -669,7 +669,7 @@ public class HamsterSpawnCommandUtil {
             hamster.setGenome(genome);
             hamster.setNoAi(true);
             hamster.setNoGravity(true);
-            hamster.setInvulnerable(true);
+            hamster.setPermanentlyInvulnerable(true);
 
             // Assign random personality
             int personality = world.getRandom().nextIntBetweenInclusive(1, 3);

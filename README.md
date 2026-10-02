@@ -1,3 +1,22 @@
+# Fabric 26.3 port ? 3.7.0
+
+This Fabric branch includes Redstone Fever and sunlight cures, three Acorn Flutes and Fever Pitch rewards, Acorn Ring protection, reset/fever commands, distress-state rescue updates, and the updated hamster animations. Upstream reference: `bc2dc64309b1ef11ac60d16660ca16f963d99423`.
+
+Use Minecraft **26.3**, Java **25**, Fabric Loader **0.19.5**, Fabric API **0.161.0+26.3**, GeckoLib **5.5.7**, Fzzy Config **0.7.7+fix2+26.3**, and Fabric Language Kotlin **1.14.1+kotlin.2.4.20**. Placeholder API is included in the JAR.
+
+- **Modonomicon 2.15.0 for Fabric 26.3 is optional.** Install it on both client and server to enable the guidebook, crafted from a book and sliced cucumber or obtained with `/ahp give_guidebook`. Without it, the mod runs with guidebook acquisition disabled. Patchouli is not required.
+- **Trinkets Updated 4.2.1+26.3 is optional.** Acorn Rings work in the offhand without it, or in its functional hand/ring slot when installed. Accessories integration is not included in this port.
+- The guidebook contains 7 categories, 36 entries and 146 pages. New feature text and command messages include Simplified Chinese. Automatically generated configuration descriptions may still use English.
+- Old Patchouli announcements, automatic book distribution, reading tracking and lectern integration remain deferred. This branch does not claim complete parity with every upstream integration.
+
+Build with `./gradlew build` (Windows: `.\gradlew.bat build`). The installable artifact is `build/libs/adorablehamsterpets-3.7.0+26.3.jar`; do not install the sources JAR.
+
+Validation includes policy tests, native resource/guidebook decoding, GeckoLib animation baking and dedicated-server entrypoint probes, with optional dependencies both present and absent. Interactive gameplay is still awaiting manual testing: check fever cure credit after reconnecting, the one-time charged-creeper flute reward, shoulder transfer/save-load, ring equip/unequip/death and new animations/audio. The server probe uses `--initSettings`; it does not simulate a world.
+
+For development, `runDatagen -PwithModonomicon -PwithTrinkets` enables both optional integrations; plain `runDatagen` checks their absence. Run `build` separately after datagen. See [UPDATE_NOTES.md](UPDATE_NOTES.md) for changes.
+
+---
+
 # Buildup Adorable Hamster Pets
 
 > [!NOTE]

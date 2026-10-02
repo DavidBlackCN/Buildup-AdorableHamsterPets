@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:mob_effect/slow_falling",
+      "sprite": "adorablehamsterpets:mob_effect/feather_yeeting"
+    }
+  ]
+}

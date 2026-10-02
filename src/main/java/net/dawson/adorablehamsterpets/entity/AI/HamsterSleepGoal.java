@@ -1,5 +1,9 @@
 package net.dawson.adorablehamsterpets.entity.AI;
 
+import net.minecraft.nbt.CompoundTag;
+
+import net.dawson.adorablehamsterpets.util.HamsterMovementUtil;
+
 import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.entity.ShoulderLocation;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
@@ -51,11 +55,10 @@ public class HamsterSleepGoal extends Goal {
     @Override
     public boolean canUse() {
         // Only wild hamsters sleep via this goal
-        if (this.hamster.isTame() ||
-                this.hamster.isSleeping() ||
-                this.hamster.isOrderedToSit() ||
-                this.hamster.isKnockedOut() ||
-                this.hamster.isPlayingTag()) {
+        if (this.hamster.isTame()
+                || this.hamster.hasRedstoneFever()
+                || HamsterMovementUtil.shouldNotMove(this.hamster)
+                || this.hamster.isPlayingTag()) {
             return false;
         }
         if (!this.hamster.level().isBrightOutside()) {
@@ -87,7 +90,9 @@ public class HamsterSleepGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (this.hamster.isTame() || !this.hamster.level().isBrightOutside()) {
+        if (this.hamster.isTame()
+                || this.hamster.hasRedstoneFever()
+                || !this.hamster.level().isBrightOutside()) {
             return false;
         }
 
@@ -246,7 +251,7 @@ public class HamsterSleepGoal extends Goal {
     private boolean isParentOnShoulder(PlayerEntityAccessor accessor, UUID parentUuid) {
         if (!accessor.hasAnyShoulderHamster()) return false;
         for (ShoulderLocation loc : ShoulderLocation.values()) {
-            net.minecraft.nbt.CompoundTag nbt = accessor.getShoulderHamster(loc);
+            CompoundTag nbt = accessor.getShoulderHamster(loc);
             if (!nbt.isEmpty()) {
                 Optional<HamsterState> state = HamsterState.fromNbt(nbt);
                 if (state.isPresent() && state.get().entityUuid().equals(parentUuid)) {

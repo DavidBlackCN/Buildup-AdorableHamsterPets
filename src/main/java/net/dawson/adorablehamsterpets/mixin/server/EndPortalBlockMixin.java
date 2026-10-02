@@ -74,7 +74,7 @@ public class EndPortalBlockMixin {
         double vz = (world.getRandom().nextDouble() - 0.5) * 0.5;
 
         entity.setDeltaMovement(vx, vy, vz);
-        entity.hurtMarked = true;
+        entity.syncVelocity = true;
 
         // Visual and audio feedback
         ParticleEffectsUtil.spawnParticles(

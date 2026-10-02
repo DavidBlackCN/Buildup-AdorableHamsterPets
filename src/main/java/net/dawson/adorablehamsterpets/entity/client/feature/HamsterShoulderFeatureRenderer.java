@@ -98,6 +98,7 @@ public class HamsterShoulderFeatureRenderer extends RenderLayer<AvatarRenderStat
         dummy.setLeftCheekFull((data.hamsterFlags() & HamsterEntity.LEFT_CHEEK_FULL_FLAG) != 0);
         dummy.setRightCheekFull((data.hamsterFlags() & HamsterEntity.RIGHT_CHEEK_FULL_FLAG) != 0);
         dummy.getEntityData().set(HamsterEntity.FLOWER_POS, data.flowerPosition());
+        dummy.setArmorVisible(data.armorVisible());
         dummy.getEntityData().set(HamsterEntity.ANIMATION_PERSONALITY_ID, data.animationPersonalityId());
         dummy.getEntityData().set(HamsterEntity.HAMSTER_FLAGS, data.hamsterFlags());
         dummy.getEntityData().set(HamsterEntity.EXACT_AGE, data.breedingAge());
@@ -132,13 +133,13 @@ public class HamsterShoulderFeatureRenderer extends RenderLayer<AvatarRenderStat
                     getParentModel().rightArm.translateAndRotate(poseStack);
                     poseStack.translate(entry.wearingChestplate ? -0.18F : entry.slim ? -0.08F : -0.12F,
                             entry.wearingChestplate ? -0.18F : -0.12F, -0.016F);
-                    poseStack.mulPose(Axis.YP.rotationDegrees(15.0F));
+                    poseStack.rotate(Axis.YP.rotationDegrees(15.0F));
                 }
                 case LEFT_SHOULDER -> {
                     getParentModel().leftArm.translateAndRotate(poseStack);
                     poseStack.translate(entry.wearingChestplate ? 0.18F : entry.slim ? 0.08F : 0.12F,
                             entry.wearingChestplate ? -0.18F : -0.12F, -0.016F);
-                    poseStack.mulPose(Axis.YP.rotationDegrees(-15.0F));
+                    poseStack.rotate(Axis.YP.rotationDegrees(-15.0F));
                 }
                 case HEAD -> {
                     getParentModel().head.translateAndRotate(poseStack);
@@ -146,7 +147,7 @@ public class HamsterShoulderFeatureRenderer extends RenderLayer<AvatarRenderStat
                 }
             }
             poseStack.translate(0.0F, -entry.offsetY, 0.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+            poseStack.rotate(Axis.XP.rotationDegrees(180.0F));
             poseStack.scale(HAMSTER_SHOULDER_SCALE, HAMSTER_SHOULDER_SCALE, HAMSTER_SHOULDER_SCALE);
             hamsterRenderer.performRenderPass(entry.state, poseStack, collector, null);
             poseStack.popPose();

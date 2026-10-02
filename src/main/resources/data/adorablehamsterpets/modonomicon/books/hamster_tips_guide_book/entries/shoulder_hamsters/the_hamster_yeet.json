@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:shoulder_hamsters/the_hamster_yeet",
+  "name": "book.adorablehamsterpets.entry.the_hamster_yeet",
+  "category": "adorablehamsterpets:shoulder_hamsters",
+  "icon": "minecraft:elytra",
+  "x": 0,
+  "y": 0,
+  "sort_number": 0,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.the_hamster_yeet",
+      "text": "book.adorablehamsterpets.entry.the_hamster_yeet.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.the_hamster_yeet.page2.body"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "id": "adorablehamsterpets:wild_green_bean_bush",
+    "properties": {
+      "seeded": "true"
+    }
+  }
+}

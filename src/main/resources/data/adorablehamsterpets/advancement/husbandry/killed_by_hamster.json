@@ -20,7 +20,11 @@
       "trigger": "minecraft:entity_killed_player",
       "conditions": {
         "entity": {
-          "type": "adorablehamsterpets:hamster"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "adorablehamsterpets:hamster"
+          }
         }
       }
     }

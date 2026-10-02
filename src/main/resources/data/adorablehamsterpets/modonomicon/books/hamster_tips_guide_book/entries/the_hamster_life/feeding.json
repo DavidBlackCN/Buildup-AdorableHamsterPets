@@ -1,0 +1,39 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_hamster_life/feeding",
+  "name": "book.adorablehamsterpets.entry.feeding",
+  "category": "adorablehamsterpets:the_hamster_life",
+  "icon": "adorablehamsterpets:hamster_food_mix",
+  "x": 0,
+  "y": 0,
+  "sort_number": 3,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.feeding.page1.header",
+      "text": "book.adorablehamsterpets.entry.feeding.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.feeding.page2.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "pickiness",
+      "title": "book.adorablehamsterpets.entry.feeding.page3.header",
+      "text": "book.adorablehamsterpets.entry.feeding.page3.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "buffs",
+      "title": "book.adorablehamsterpets.entry.feeding.page4.header",
+      "text": "book.adorablehamsterpets.entry.feeding.page4.body",
+      "show_title_separator": true
+    }
+  ]
+}

@@ -19,7 +19,7 @@
     "crafted_hamster_food_mix": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "adorablehamsterpets:hamster_food_mix_from_sunflower_seeds"
+        "recipes": ["adorablehamsterpets:hamster_food_mix_from_ingredients"]
       }
     }
   }

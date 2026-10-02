@@ -24,6 +24,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 public final class AdorableHamsterPetsFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        if (net.dawson.adorablehamsterpets.integration.guidebook.GuidebookIntegration.isAvailable()) {
+            net.dawson.adorablehamsterpets.integration.guidebook.ModonomiconClientIntegration.init();
+        }
         AdorableHamsterPetsClient.init();
         AdorableHamsterPetsClient.initScreenHandlers();
         EntityRendererRegistry.register(ModEntities.HAMSTER.get(), HamsterRenderer::new);
@@ -46,6 +49,8 @@ public final class AdorableHamsterPetsFabricClient implements ClientModInitializ
         KeyMappingHelper.registerKeyMapping(ModKeyBindings.GENETICS_VISUALIZER_MUT_DOWN_KEY);
         KeyMappingHelper.registerKeyMapping(ModKeyBindings.TOGGLE_PERFORMANCE_MODE_KEY);
 
+        ParticleProviderRegistry.getInstance().register(ModParticles.ACORN_FLUTE_NOTE.get(),
+                net.dawson.adorablehamsterpets.client.particle.AcornFluteNoteParticle.Factory::new);
         // --- Register Particle Provider ---
         for (RegistrySupplier<SimpleParticleType> particleSupplier : ModParticles.BEDDING_PARTICLES.values()) {
             ParticleProviderRegistry.getInstance().register(particleSupplier.get(), HamsterBeddingParticle.Factory::new);

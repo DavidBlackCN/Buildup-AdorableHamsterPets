@@ -103,6 +103,7 @@ public class ConfigDataCache {
 
     // --- Cached Lists for Environment-Spawning Performance ---
     private static final List<EnvironmentDefinition> ENVIRONMENTS = new ArrayList<>();
+    private static Map<HamsterColorZone, Integer> CAVE_WEIGHTS = new EnumMap<>(HamsterColorZone.class);
     private static Map<HamsterColorZone, Integer> FALLBACK_WEIGHTS = new EnumMap<>(HamsterColorZone.class);
     private static final Set<HamsterColorZone> allowedWildOverlayZones = new HashSet<>();
     private static final Set<HamsterColorZone> restrictedBaseZones = new HashSet<>();
@@ -183,6 +184,7 @@ public class ConfigDataCache {
         ENVIRONMENTS.add(parseEnvironment(wgc.auburnBiomes, wgc.auburnTags, wgc.auburnExclusionBiomes, wgc.auburnExclusionTags, wgc.auburnWeights, "Auburn"));
 
         // Fallback: Plains environment doesn't need biome checks, just the weights
+        CAVE_WEIGHTS = parseWeights(wgc.darkWeights, "Cave");
         FALLBACK_WEIGHTS = parseWeights(wgc.plainsWeights, "Plains");
 
         // --- Parse Wild Overlays ---
@@ -280,6 +282,10 @@ public class ConfigDataCache {
     /**
      * Determines which environment a biome belongs to and returns its configured zone weights.
      */
+    public static Map<HamsterColorZone, Integer> getCaveWeights() {
+        return CAVE_WEIGHTS;
+    }
+
     public static Map<HamsterColorZone, Integer> getWeightsForBiome(Holder<Biome> biomeEntry) {
         for (EnvironmentDefinition env : ENVIRONMENTS) {
             if (matchesBiome(biomeEntry, env.biomes(), env.tags(), env.excludedBiomes(), env.excludedTags())) {

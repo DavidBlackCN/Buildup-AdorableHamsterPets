@@ -34,6 +34,13 @@ public class ModDataComponentTypes {
             DATA_COMPONENT_TYPES.register("wood_variant",
                     () -> DataComponentType.<WoodVariant>builder().persistent(WoodVariant.CODEC).cacheEncoding().build());
 
+    public static final RegistrySupplier<DataComponentType<UUID>> ACORN_RING_IDENTITY =
+            DATA_COMPONENT_TYPES.register("acorn_ring_identity",
+                    () -> DataComponentType.<UUID>builder().persistent(UUIDUtil.CODEC).cacheEncoding().build());
+    public static final RegistrySupplier<DataComponentType<String>> ACORN_RING_LAST_LOCATION =
+            DATA_COMPONENT_TYPES.register("acorn_ring_last_location",
+                    () -> DataComponentType.<String>builder().persistent(com.mojang.serialization.Codec.STRING).cacheEncoding().build());
+
     // Called from AdorableHamsterPets.initRegistries() to perform the actual registration
     public static void registerDataComponentTypes() {
         DATA_COMPONENT_TYPES.register();

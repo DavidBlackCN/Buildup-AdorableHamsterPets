@@ -1,6 +1,5 @@
 package net.dawson.adorablehamsterpets.block.custom;
 
-import com.mojang.serialization.MapCodec;
 import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
 import net.dawson.adorablehamsterpets.block.ModBlockEntities;
 import net.dawson.adorablehamsterpets.block.entity.HamsterBedBlockEntity;
@@ -70,7 +69,6 @@ public class HamsterBedBlock extends BaseEntityBlock implements EntityBlock {
      *        Constants and Static Utilities
      * ────────────────────────────────────────────────────────────────────────────*/
 
-    public static final MapCodec<HamsterBedBlock> CODEC = simpleCodec(HamsterBedBlock::new);
 
     // Block State Properties
     public static final BooleanProperty OCCUPIED = BooleanProperty.create("occupied");
@@ -173,6 +171,12 @@ public class HamsterBedBlock extends BaseEntityBlock implements EntityBlock {
             if (be instanceof HamsterBedBlockEntity bedEntity) {
                 // Trigger placement animation
                 bedEntity.triggerAnim("hamster_bed_controller", "anim_bed_being_placed");
+                SoundEvent rustleSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_BED_LEAVES_RUSTLE_SOUNDS, world.getRandom());
+                if (rustleSound != null) {
+                    world.playSound(null, pos, rustleSound, SoundSource.BLOCKS, 0.5f, 1.5f);
+                }
+                ParticleEffectsUtil.spawnParticles(world, pos, 0.3,
+                        ModParticles.getForVariant(state.getValue(WOOD_VARIANT)), 30, 0.1, 0.2, 0.1, 0.0);
 
                 UUID hamsterUuid = itemStack.get(ModDataComponentTypes.LINKED_HAMSTER_UUID.get());
                 Component hamsterName = itemStack.get(ModDataComponentTypes.LINKED_HAMSTER_NAME.get());
@@ -468,10 +472,6 @@ public class HamsterBedBlock extends BaseEntityBlock implements EntityBlock {
      *        Protected Methods
      * ────────────────────────────────────────────────────────────────────────────*/
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

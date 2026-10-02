@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:loot_and_scavenging/hamster_loot",
+  "name": "book.adorablehamsterpets.entry.hamster_loot",
+  "category": "adorablehamsterpets:loot_and_scavenging",
+  "icon": "minecraft:gold_nugget",
+  "x": 0,
+  "y": 0,
+  "sort_number": 1,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.hamster_loot",
+      "text": "book.adorablehamsterpets.entry.hamster_loot.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.hamster_loot.page2.body"
+    }
+  ]
+}

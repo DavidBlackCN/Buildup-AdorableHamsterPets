@@ -83,14 +83,8 @@ public class HamsterHideAndSeekGoal extends Goal {
         if (this.hamster.level().getGameTime() < this.hamster.hideAndSeekCooldownEndTick) return false;
 
         if (!this.hamster.isTame()
-                || this.hamster.isOrderedToSit()
-                || this.hamster.isFrozenMovement()
-                || this.hamster.isSleeping()
-                || this.hamster.isKnockedOut()
-                || this.hamster.isSulking()
+                || HamsterMovementUtil.shouldNotMove(this.hamster)
                 || this.hamster.isHoldingMouthItem()
-                || this.hamster.isCelebratingBaby()
-                || this.hamster.isCelebratingDiamond()
                 || this.hamster.isPlayingTag()
         ) {
             return false;
@@ -122,7 +116,7 @@ public class HamsterHideAndSeekGoal extends Goal {
         if (this.isFinished) return false;
 
         if (this.targetBlock == null) return false;
-        if (this.hamster.isOrderedToSit() || this.hamster.isKnockedOut()) return false;
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)) return false;
 
         // Check block validity continuously
         BlockState state = this.world.getBlockState(this.targetBlock);
@@ -298,7 +292,7 @@ public class HamsterHideAndSeekGoal extends Goal {
         int blacklistedCount = 0;
         int invalidCount = 0;
 
-        for (BlockPos pos : BlockPos.withinManhattan(center, SEARCH_RADIUS, 3, SEARCH_RADIUS)) {
+        for (BlockPos pos : BlockPos.withinBoxByManhattanDistance(center, SEARCH_RADIUS, 3, SEARCH_RADIUS)) {
             // Check if block is already claimed/occupied
             if (TARGETED_BLOCKS.contains(pos) || HamsterAbstractHiddenEntity.isBlockOccupied(this.world, pos)) {
                 occupiedCount++;

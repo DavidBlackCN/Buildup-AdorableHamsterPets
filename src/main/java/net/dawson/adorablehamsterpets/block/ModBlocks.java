@@ -77,7 +77,7 @@ public class ModBlocks {
                 .randomTicks()
                 .instabreak()
                 .sound(SoundType.CROP)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     // --- 4. Main Registration Call ---

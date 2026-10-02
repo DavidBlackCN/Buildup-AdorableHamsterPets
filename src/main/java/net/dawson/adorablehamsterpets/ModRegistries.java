@@ -1,7 +1,16 @@
 package net.dawson.adorablehamsterpets;
 
 import net.dawson.adorablehamsterpets.networking.NetworkManager;
-import net.fabricmc.fabric.api.registry.FuelValueEvents;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.Compostable;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
 import net.dawson.adorablehamsterpets.block.custom.WoodVariant;
 import net.dawson.adorablehamsterpets.item.ModItems;
@@ -16,7 +25,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
@@ -31,14 +39,23 @@ public class ModRegistries {
      * This is called directly during the common setup phase.
      */
     public static void registerCompostables() {
-        ComposterBlock.COMPOSTABLES.put(ModItems.GREEN_BEANS.get(), 0.5f);
-        ComposterBlock.COMPOSTABLES.put(ModItems.CUCUMBER.get(), 0.5f);
-        ComposterBlock.COMPOSTABLES.put(ModItems.GREEN_BEAN_SEEDS.get(), 0.25f);
-        ComposterBlock.COMPOSTABLES.put(ModItems.CUCUMBER_SEEDS.get(), 0.25f);
-        ComposterBlock.COMPOSTABLES.put(ModItems.SUNFLOWER_SEEDS.get(), 0.25f);
-        ComposterBlock.COMPOSTABLES.put(ModItems.SUNFLOWER_BLOCK_ITEM.get(), 0.65f);
-        ComposterBlock.COMPOSTABLES.put(ModItems.HAMSTER_BEDDING.get(), 0.75f);
-        ComposterBlock.COMPOSTABLES.put(ModItems.ACORN.get(), 0.3f);
+        registerCompostable(ModItems.GREEN_BEANS.get(), 50);
+        registerCompostable(ModItems.CUCUMBER.get(), 50);
+        registerCompostable(ModItems.GREEN_BEAN_SEEDS.get(), 25);
+        registerCompostable(ModItems.CUCUMBER_SEEDS.get(), 25);
+        registerCompostable(ModItems.SUNFLOWER_SEEDS.get(), 25);
+        registerCompostable(ModItems.SUNFLOWER_BLOCK_ITEM.get(), 65);
+        registerCompostable(ModItems.HAMSTER_BEDDING.get(), 75);
+        registerCompostable(ModItems.ACORN.get(), 50);
+        registerCompostable(ModItems.ACORN_SHARD.get(), 40);
+        registerCompostable(ModItems.ACORN_HAT.get(), 30);
+    }
+
+    private static void registerCompostable(Item item, int chancePercent) {
+        var key = ResourceKey.create(Registries.CONTEXT_INT_PROVIDER,
+                Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "compostable/chance_" + chancePercent));
+        DefaultItemComponentEvents.MODIFY.register(context ->
+                context.modify(item, builder -> builder.set(DataComponents.COMPOSTABLE, new Compostable(key))));
     }
 
     /**
@@ -83,6 +100,8 @@ public class ModRegistries {
      */
     public static void registerFuels() {
         // 100 ticks = 0.5 items smelted (same as vanilla stick)
-        FuelValueEvents.BUILD.register((builder, context) -> builder.add(ModItems.ACORN.get(), 100));
+        DefaultItemComponentEvents.MODIFY.register(context -> context.modify(ModItems.ACORN.get(), builder ->
+                builder.set(DataComponents.COOKING_FUEL, new CookingFuel(
+                        ContextIntProviders.COOKING_TIME_DRY_PLANTS, ContextFloatProviders.COOKING_DEFAULT_SPEED_MULTIPLIER))));
     }
 }

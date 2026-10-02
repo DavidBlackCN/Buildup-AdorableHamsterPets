@@ -1,0 +1,7 @@
+{
+  "name": "book.adorablehamsterpets.category.the_kitchen_drawer",
+  "description": "book.adorablehamsterpets.category.the_kitchen_drawer.desc",
+  "icon": "minecraft:comparator",
+  "sort_number": 6,
+  "display_mode": "index"
+}

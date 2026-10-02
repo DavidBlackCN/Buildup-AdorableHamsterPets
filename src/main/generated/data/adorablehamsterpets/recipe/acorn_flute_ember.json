@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "acorn_flute",
+  "key": {
+    "A": "adorablehamsterpets:acorn_shard",
+    "S": "minecraft:string",
+    "T": "minecraft:torchflower"
+  },
+  "pattern": [
+    "AAA",
+    "TST",
+    "AAA"
+  ],
+  "result": {
+    "id": "adorablehamsterpets:acorn_flute_ember"
+  }
+}

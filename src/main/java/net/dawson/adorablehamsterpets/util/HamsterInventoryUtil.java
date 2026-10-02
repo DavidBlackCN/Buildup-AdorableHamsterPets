@@ -53,7 +53,7 @@ public final class HamsterInventoryUtil {
 
         // --- 2. Accessory Slot ---
         if (slot == ACCESSORY_SLOT_INDEX) {
-            return stack.is(ModItems.ACORN_HAT.get()) || stack.is(ItemTags.FLOWERS);
+            return stack.is(ModItems.ACORN_HAT.get()) || stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.FLOWERS);
         }
 
         // --- 3. Armor Slot ---
@@ -146,6 +146,9 @@ public final class HamsterInventoryUtil {
      * Updates visual and logic states for cheek fullness based on inventory content.
      */
     public static void updateCheekStates(HamsterEntity hamster) {
+        // Cheek contents are server-only; an empty client inventory must not clear synced flags.
+        if (hamster.level().isClientSide()) return;
+
         // --- Cheek Occupancy ---
         boolean leftFull = false;
         for (int i = 0; i < 3; i++) {
@@ -199,7 +202,7 @@ public final class HamsterInventoryUtil {
         ItemStack accessory = hamster.getItems().get(ACCESSORY_SLOT_INDEX);
         int flowerPosition = hamster.getEntityData().get(HamsterEntity.FLOWER_POS);
 
-        if (accessory.is(ItemTags.FLOWERS)) {
+        if (accessory.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.FLOWERS)) {
             if (flowerPosition == 0) {
                 hamster.getEntityData().set(HamsterEntity.FLOWER_POS, 1);
             }
@@ -257,6 +260,10 @@ public final class HamsterInventoryUtil {
      * Generates context-aware wild loot for newly spawned untamed hamsters.
      */
     public static void generateWildLoot(HamsterEntity hamster, RandomSource random) {
+        generateWildLoot(hamster, random, HamsterGeneticsUtil.isCaveEnvironment(hamster.level(), hamster.blockPosition()));
+    }
+
+    public static void generateWildLoot(HamsterEntity hamster, RandomSource random, boolean caveEnvironment) {
         // --- 1. Global Eligibility ---
         if (hamster.isTame() || !hamster.getItems().get(0).isEmpty()) return;
 
@@ -290,14 +297,8 @@ public final class HamsterInventoryUtil {
                 };
 
         // --- 3. Cave Loot ---
-        boolean isCaveHamster = false;
-        Level world = hamster.level();
-        if (!world.isClientSide()) {
-            isCaveHamster = HamsterGeneticsUtil.isCaveEnvironment(world, hamster.blockPosition());
-        }
-
         boolean caveLootSelected = false;
-        if (isCaveHamster) {
+        if (caveEnvironment) {
             float caveChance = Configs.AHP_WORLDGEN.caveCheekLootChance.get();
             if (random.nextFloat() < caveChance) {
                 caveLootSelected = true;

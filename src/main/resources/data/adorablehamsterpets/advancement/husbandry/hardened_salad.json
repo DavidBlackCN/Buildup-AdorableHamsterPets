@@ -19,7 +19,7 @@
     "crafted_acorn_armor": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "adorablehamsterpets:hamster_armor_acorn"
+        "recipes": ["adorablehamsterpets:hamster_armor_acorn"]
       }
     }
   }

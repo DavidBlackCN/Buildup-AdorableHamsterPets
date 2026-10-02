@@ -1,5 +1,13 @@
 package net.dawson.adorablehamsterpets.entity.custom;
 
+import net.minecraft.server.level.ServerPlayer;
+
+import net.dawson.adorablehamsterpets.flute.FlutePerformanceManager;
+
+import net.dawson.adorablehamsterpets.flute.AcornMusicDiscRewardPolicy;
+
+import net.dawson.adorablehamsterpets.advancement.criterion.ModCriteria;
+
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.config.ConfigDataCache;
 import net.dawson.adorablehamsterpets.config.Configs;
@@ -46,6 +54,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.UUID;
 
 /**
  * A standard thrown entity wrapper for hamsters.
@@ -244,8 +254,46 @@ public class HamsterProjectileEntity extends ThrowableProjectile {
                         impactSound = ModSounds.getDynamicEntitySound(hitEntity, isDeath, damageSource);
 
                         // Music Disc Drop Logic
-                        if (isDeath && livingHit instanceof Creeper creeper && creeper.isPowered()) {
-                            Containers.dropItemStack(this.level(), creeper.getX(), creeper.getY(), creeper.getZ(), new ItemStack(ModItems.MUSIC_DISC_CHEESE.get()));
+                        // Charged creeper deaths drop Cheese unless every ritual condition passes
+                        if (isDeath && livingHit instanceof Creeper creeper) {
+                            UUID throwerUuid = ownerPlayer == null ? null : ownerPlayer.getUUID();
+                            UUID qualifiedRescuerUuid = hamster.getFluteProgressState().getQualifiedRescuerUuid();
+                            boolean calmedByNormalRiff = FlutePerformanceManager.isAffectedByNormalRiff(creeper);
+                            AcornMusicDiscRewardPolicy.Outcome rewardOutcome;
+
+                            synchronized (hamster.getFluteProgressState()) {
+                                rewardOutcome = AcornMusicDiscRewardPolicy.evaluate(
+                                        true,
+                                        creeper.isPowered(),
+                                        calmedByNormalRiff,
+                                        throwerUuid,
+                                        qualifiedRescuerUuid,
+                                        hamster.getFluteProgressState().hasAvailableRewardFor(throwerUuid));
+                                if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.ACORN_DISC
+                                        && !hamster.getFluteProgressState().consumeReward(throwerUuid)) {
+                                    // Preserve ordinary charged-creeper drop if consumption loses race
+                                    rewardOutcome = AcornMusicDiscRewardPolicy.Outcome.CHEESE_DISC;
+                                }
+                            }
+
+                            if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.ACORN_DISC) {
+                                Containers.dropItemStack(
+                                        this.level(),
+                                        creeper.getX(),
+                                        creeper.getY(),
+                                        creeper.getZ(),
+                                        new ItemStack(ModItems.MUSIC_DISC_ACORN.get()));
+                                if (ownerPlayer instanceof ServerPlayer thrower) {
+                                    ModCriteria.ACORN_MUSIC_DISC.get().trigger(thrower);
+                                }
+                            } else if (rewardOutcome == AcornMusicDiscRewardPolicy.Outcome.CHEESE_DISC) {
+                                Containers.dropItemStack(
+                                        this.level(),
+                                        creeper.getX(),
+                                        creeper.getY(),
+                                        creeper.getZ(),
+                                        new ItemStack(ModItems.MUSIC_DISC_CHEESE.get()));
+                            }
                         }
 
                         // Apply damage
@@ -256,7 +304,7 @@ public class HamsterProjectileEntity extends ThrowableProjectile {
                         double knockbackStrength = 0.5;
 
                         // Apply knockback
-                        livingHit.knockback(knockbackStrength, -currentVel.x, -currentVel.z);
+                        livingHit.knockback(knockbackStrength, -currentVel.x, -currentVel.z, damageSource, damageAmount);
                         playEffects = true;
                     }
                 } else {

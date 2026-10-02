@@ -1,0 +1,33 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:accessories/acorn_ring",
+  "name": "book.adorablehamsterpets.entry.acorn_ring",
+  "category": "adorablehamsterpets:accessories",
+  "icon": "adorablehamsterpets:acorn_ring",
+  "x": 0,
+  "y": 0,
+  "sort_number": 24,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "text": "book.adorablehamsterpets.entry.acorn_ring.page1.body",
+      "title": "book.adorablehamsterpets.entry.acorn_ring",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "text": "book.adorablehamsterpets.entry.acorn_ring.page2.body",
+      "title": ""
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_3",
+      "recipe_id_1": "adorablehamsterpets:acorn_ring",
+      "title1": "",
+      "title2": "",
+      "text": ""
+    }
+  ]
+}

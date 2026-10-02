@@ -1,5 +1,7 @@
 package net.dawson.adorablehamsterpets.entity.AI;
 
+import net.dawson.adorablehamsterpets.util.HamsterMovementUtil;
+
 import net.dawson.adorablehamsterpets.config.ConfigDataCache;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
@@ -78,14 +80,8 @@ public class HamsterSnackOnItemGoal extends HamsterAbstractItemInteractionGoal {
 
         // Exclusions
         if (this.hamster.isOnTheWayToBed()
-                || this.hamster.isOrderedToSit()
-                || this.hamster.isSleeping()
-                || this.hamster.isKnockedOut()
-                || this.hamster.isSulking()
+                || HamsterMovementUtil.shouldNotMove(this.hamster)
                 || this.hamster.isHoldingMouthItem()
-                || this.hamster.isFrozenMovement()
-                || this.hamster.isCelebratingBaby()
-                || this.hamster.isCelebratingDiamond()
         ) {
             return false;
         }
@@ -100,7 +96,8 @@ public class HamsterSnackOnItemGoal extends HamsterAbstractItemInteractionGoal {
             return false;
         }
 
-        return !this.hamster.isOrderedToSit() && !this.hamster.isOnTheWayToBed();
+        return !HamsterMovementUtil.shouldNotMove(this.hamster)
+                && !this.hamster.isOnTheWayToBed();
     }
 
     @Override

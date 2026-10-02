@@ -18,6 +18,7 @@ repositories {
 fabricApi {
     configureDataGeneration {
         client = true
+        modId = "adorablehamsterpets"
     }
 }
 
@@ -36,13 +37,22 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
     implementation "maven.modrinth:geckolib:${project.geckolib_version}"
-    implementation "me.fzzyhmstrs:fzzy_config:${project.fzzy_config_version}"
-    implementation "maven.modrinth:patchouli:${project.patchouli_version}"
+    implementation "maven.modrinth:fzzy-config:${project.fzzy_config_version}"
     runtimeOnly "net.fabricmc:fabric-language-kotlin:${project.fabric_language_kotlin_version}"
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.4.20"
 
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
     compileOnly "maven.modrinth:iris:${project.iris_version}"
+    compileOnly "maven.modrinth:trinkets-updated:${project.trinkets_version}"
+    compileOnly "dev.yumi.commons:yumi-commons-event:2.0.0"
+    if (providers.gradleProperty("withTrinkets").isPresent()) {
+        runtimeOnly "maven.modrinth:trinkets-updated:${project.trinkets_version}"
+    }
+    compileOnly "maven.modrinth:modonomicon:${project.modonomicon_version}"
+    if (providers.gradleProperty("withModonomicon").isPresent()) {
+        runtimeOnly "maven.modrinth:modonomicon:${project.modonomicon_version}"
+    }
 
     implementation include("maven.modrinth:placeholder-api:${project.placeholder_api_version}")
 }
@@ -74,3 +84,42 @@ java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
 }
+
+// Pure spawn-policy regression checks run without bootstrapping a Minecraft client.
+def compilePolicyTest = tasks.register("compilePolicyTest", JavaCompile) {
+    source "src/main/java/net/dawson/adorablehamsterpets/world/gen/CaveHamsterSpawnPolicy.java"
+    source "src/main/java/net/dawson/adorablehamsterpets/util/HamsterInteractionGestureUtil.java"
+    source fileTree("src/main/java/net/dawson/adorablehamsterpets/flute") { include "*Policy.java" }
+    source fileTree("src/policyTest/java") { include "**/*.java" }
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir("classes/policyTest")
+}
+
+def verifyCaveSpawnPolicy = tasks.register("verifyCaveSpawnPolicy", JavaExec) {
+    group = "verification"
+    description = "Checks cave spawn probability, depth, population and player-overlap boundaries."
+    dependsOn compilePolicyTest
+    classpath = files(compilePolicyTest.flatMap { it.destinationDirectory })
+    mainClass = "net.dawson.adorablehamsterpets.world.gen.CaveHamsterSpawnPolicyTest"
+}
+
+tasks.named("check") { dependsOn verifyCaveSpawnPolicy }
+
+def verifyInteractionGestures = tasks.register("verifyInteractionGestures", JavaExec) {
+    group = "verification"
+    description = "Checks overlapping flower equipment and aggression-control gestures."
+    dependsOn compilePolicyTest
+    classpath = files(compilePolicyTest.flatMap { it.destinationDirectory })
+    mainClass = "net.dawson.adorablehamsterpets.util.HamsterInteractionGestureTest"
+}
+
+tasks.named("check") { dependsOn verifyInteractionGestures }
+
+def verifyFlutePolicies = tasks.register("verifyFlutePolicies", JavaExec) {
+    group = "verification"
+    description = "Checks training, performance admission and one-time reward boundaries."
+    dependsOn compilePolicyTest
+    classpath = files(compilePolicyTest.flatMap { it.destinationDirectory })
+    mainClass = "net.dawson.adorablehamsterpets.flute.FlutePoliciesTest"
+}
+tasks.named("check") { dependsOn verifyFlutePolicies }

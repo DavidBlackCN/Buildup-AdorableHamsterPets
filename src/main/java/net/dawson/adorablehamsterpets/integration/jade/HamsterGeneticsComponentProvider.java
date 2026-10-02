@@ -89,6 +89,28 @@ public enum HamsterGeneticsComponentProvider implements IEntityComponentProvider
                 tooltip.add(Component.translatable("tooltip.adorablehamsterpets.jade.genetics.aggression", Component.translatable(stateKey)));
             }
         }
+        // --- Redstone Fever ---
+        if (Configs.AHP_UI.showJadeRedstoneFeverRecovery && serverData.getBooleanOr("RedstoneFevered", false)) {
+            String stateKey = switch (serverData.getIntOr("RedstoneFeverRecoveryStage", 0)) {
+                case 2 -> "tooltip.adorablehamsterpets.jade.redstone_fever.nearly_cured";
+                case 1 -> "tooltip.adorablehamsterpets.jade.redstone_fever.recovering";
+                default -> "tooltip.adorablehamsterpets.jade.redstone_fever.severe";
+            };
+            tooltip.add(Component.translatable(
+                    "tooltip.adorablehamsterpets.jade.redstone_fever",
+                    Component.translatable(stateKey)));
+        }
+
+        // --- Acorn Flute Training ---
+        if (Configs.AHP_UI.showJadeFluteTraining) {
+            net.dawson.adorablehamsterpets.flute.FluteTrainingPolicy.Tier tier = net.dawson.adorablehamsterpets.flute.FluteTrainingPolicy.tier(
+                    serverData.getIntOr("AcornFluteSuccessfulMounts", 0),
+                    Configs.AHP_MAIN.acornFluteMountsToMastery.get());
+            tooltip.add(Component.translatable(
+                    "jade.adorablehamsterpets.flute_training",
+                    Component.translatable("jade.adorablehamsterpets.flute_training."
+                            + tier.name().toLowerCase(java.util.Locale.ROOT))));
+        }
     }
 
     @Override
@@ -97,6 +119,9 @@ public enum HamsterGeneticsComponentProvider implements IEntityComponentProvider
             data.put("HamsterGenome", hamster.getGenome().saveToNbt());
             data.putLong("TotalAgeTicks", hamster.totalAgeTicks);
             data.putInt("AggressionState", hamster.getAggressionState().ordinal());
+            data.putBoolean("RedstoneFevered", hamster.hasRedstoneFever());
+            data.putInt("RedstoneFeverRecoveryStage", hamster.getRedstoneFeverRecoveryStage());
+            data.putInt("AcornFluteSuccessfulMounts", hamster.getFluteProgressState().getSuccessfulMounts());
         }
     }
 

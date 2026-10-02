@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "adorablehamsterpets:cheese",
+    "D": "adorablehamsterpets:music_disc_blue_cheese"
+  },
+  "pattern": [
+    "CCC",
+    "CDC",
+    "CCC"
+  ],
+  "result": {
+    "id": "adorablehamsterpets:music_disc_cheese"
+  }
+}

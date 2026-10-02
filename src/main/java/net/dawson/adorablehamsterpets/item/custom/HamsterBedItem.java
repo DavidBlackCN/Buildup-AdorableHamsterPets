@@ -182,35 +182,6 @@ public class HamsterBedItem extends BlockItem implements GeoItem {
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(BlockPos pos, Level world, @Nullable Player player, ItemStack stack, BlockState state) {
-        if (!world.isClientSide()) {
-            // Sound and particle logic
-            SoundEvent rustleSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_BED_LEAVES_RUSTLE_SOUNDS, world.getRandom());
-            if (rustleSound != null) {
-                world.playSound(null, pos, rustleSound, SoundSource.BLOCKS, 0.5f, 1.5f);
-            }
-
-            BlockEntity be = world.getBlockEntity(pos);
-            if (be instanceof HamsterBedBlockEntity bedEntity) {
-                bedEntity.triggerAnim("hamster_bed_controller", "anim_bed_being_placed");
-
-                // Spawn particles with wood variant
-                WoodVariant variant = stack.getOrDefault(ModDataComponentTypes.WOOD_VARIANT.get(), this.variant);
-                ParticleEffectsUtil.spawnParticles(
-                        world,
-                        pos,
-                        0.3,
-                        ModParticles.getForVariant(variant),
-                        30,
-                        0.1, 0.2, 0.1, 0.0
-                );
-            }
-        }
-        // Set block state with correct wood variant after placement
-        return world.setBlock(pos, state.setValue(HamsterBedBlock.WOOD_VARIANT, this.variant), Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
         if (Configs.AHP_UI.enableItemTooltips) {
             if (Minecraft.getInstance().hasShiftDown()) {

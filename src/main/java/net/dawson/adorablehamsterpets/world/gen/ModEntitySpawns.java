@@ -11,6 +11,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
+import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.util.RandomSource;
 
 /**
  * Handles the registration of entity spawns within specific biomes using Fabric API.
@@ -29,22 +37,7 @@ public class ModEntitySpawns {
         VALID_SPAWN_BLOCKS.add(Blocks.SAND);
         VALID_SPAWN_BLOCKS.add(Blocks.RED_SAND);
         VALID_SPAWN_BLOCKS.add(Blocks.TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.WHITE_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.ORANGE_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.MAGENTA_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.LIGHT_BLUE_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.YELLOW_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.LIME_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.PINK_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.GRAY_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.LIGHT_GRAY_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.CYAN_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.PURPLE_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.BLUE_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.BROWN_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.GREEN_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.RED_TERRACOTTA);
-        VALID_SPAWN_BLOCKS.add(Blocks.BLACK_TERRACOTTA);
+        VALID_SPAWN_BLOCKS.addAll(Blocks.DYED_TERRACOTTA.asList());
         VALID_SPAWN_BLOCKS.add(Blocks.STONE);
         VALID_SPAWN_BLOCKS.add(Blocks.DEEPSLATE);
         VALID_SPAWN_BLOCKS.add(Blocks.ANDESITE);
@@ -122,7 +115,21 @@ public class ModEntitySpawns {
      */
     public static boolean shouldSpawnInBiome(BiomeSelectionContext ctx) {
         // Get the Identifier directly from the Optional.
-        Identifier biomeId = ctx.getBiomeKey().identifier();
+        return matchesConfiguredBiomePolicy(ctx.getBiomeKey().identifier(), ctx::hasTag);
+    }
+
+    public static boolean isBiomeAllowed(Holder<Biome> biome) {
+        return matchesConfiguredBiomePolicy(biome.unwrapKey().map(key -> key.identifier()).orElse(null), biome::is);
+    }
+
+    public static boolean isValidHamsterNaturalSpawn(EntityType<? extends Animal> type,
+            ServerLevelAccessor world, EntitySpawnReason reason, BlockPos position, RandomSource random) {
+        return Animal.checkAnimalSpawnRules(type, world, reason, position, random)
+                || VALID_SPAWN_BLOCKS.contains(world.getBlockState(position.below()).getBlock());
+    }
+
+    private static boolean matchesConfiguredBiomePolicy(Identifier biomeId, Predicate<TagKey<Biome>> matchesTag) {
+        if (biomeId == null) return false;
 
         // 1. Exclusion check (ID) - Highest Priority
         if (PARSED_EXCLUDES.contains(biomeId)) {
@@ -131,7 +138,7 @@ public class ModEntitySpawns {
 
         // 2. Exclusion check (Tag) - High Priority
         for (TagKey<Biome> tag : PARSED_EXCLUDE_TAGS) {
-            if (ctx.hasTag(tag)) {
+            if (matchesTag.test(tag)) {
                 return false;
             }
         }
@@ -143,7 +150,7 @@ public class ModEntitySpawns {
 
         // 4. Inclusion check (Tag)
         for (TagKey<Biome> tag : PARSED_TAGS) {
-            if (ctx.hasTag(tag)) {
+            if (matchesTag.test(tag)) {
                 return true;
             }
         }

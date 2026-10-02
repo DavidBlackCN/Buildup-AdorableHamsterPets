@@ -33,24 +33,27 @@
     "adorablehamsterpets.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.19.3",
-    "minecraft": "~26.1.2",
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
     "java": ">=25",
-    "fabric-api": ">=0.155.2",
-    "geckolib": ">=5.5.2",
-    "fzzy_config": ">=0.7.6",
-    "patchouli": ">=26.1-94"
+    "fabric-api": ">=0.161.0",
+    "geckolib": ">=5.5.7",
+    "fzzy_config": ">=0.7.7"
   },
   "suggests": {
+    "modonomicon": ">=2.15.0",
     "modmenu": "*",
-    "jade": "*"
+    "jade": "*",
+    "trinkets_updated": ">=4.2.1"
   },
   "custom": {
     "fzzy_config": [
       "adorablehamsterpets:main"
     ],
     "mc-publish": {
-      "loaders": ["fabric"]
+      "loaders": [
+        "fabric"
+      ]
     }
   }
 }

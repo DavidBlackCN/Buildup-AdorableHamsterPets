@@ -1,0 +1,32 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:crops_food/sunflower",
+  "name": "book.adorablehamsterpets.entry.sunflower",
+  "category": "adorablehamsterpets:crops_food",
+  "icon": "adorablehamsterpets:sunflower_block",
+  "x": 0,
+  "y": 0,
+  "sort_number": 1,
+  "pages": [
+    {
+      "type": "modonomicon:spotlight",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.sunflower",
+      "text": "book.adorablehamsterpets.entry.sunflower.page1.body",
+      "item": {
+        "id": "adorablehamsterpets:sunflower_block"
+      }
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_2",
+      "title": "book.adorablehamsterpets.entry.sunflower.page1.image_title",
+      "text": "book.adorablehamsterpets.entry.sunflower.page2.body",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/sunflower/sunflower.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    }
+  ]
+}

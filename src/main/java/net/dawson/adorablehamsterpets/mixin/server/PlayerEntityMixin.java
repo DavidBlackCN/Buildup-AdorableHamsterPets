@@ -20,6 +20,8 @@ import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterProjectileEntity;
 import net.dawson.adorablehamsterpets.entity.custom.HamsterTreeSearcherEntity;
 import net.dawson.adorablehamsterpets.item.ModItems;
+import net.dawson.adorablehamsterpets.effect.FeatherYeetingStatusEffect;
+import net.dawson.adorablehamsterpets.effect.ModStatusEffects;
 import net.dawson.adorablehamsterpets.item.custom.HamsterArmorItem;
 import net.dawson.adorablehamsterpets.networking.payload.PlayGuidebookEffectsPayload;
 import net.dawson.adorablehamsterpets.networking.payload.SyncHamsterStatePayload;
@@ -430,6 +432,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
     @Inject(method = "die", at = @At("HEAD"))
     private void adorablehamsterpets$onDeath(DamageSource damageSource, CallbackInfo ci) {
+        if ((Object) this instanceof ServerPlayer player) net.dawson.adorablehamsterpets.flute.FlutePerformanceManager.cancel(player);
         Player self = (Player) (Object) this;
         if (!self.level().isClientSide() && Configs.AHP_MAIN.enableTeleportRescue) {
             this.ahp$pocketFollowingHamsters(self.position(), self.level().dimension());
@@ -617,7 +620,6 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
 
         // --- 4. Feature Ticks ---
-        tickGuideBookTracking();
         PlayerGestureUtil.tickSneakTracking(self);
 
         // --- Supporter Crown Trial Period Tick ---
@@ -725,6 +727,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
     @Inject(method = "remove(Lnet/minecraft/world/entity/Entity$RemovalReason;)V", at = @At("HEAD"))
     private void adorablehamsterpets$onRemove(Entity.RemovalReason reason, CallbackInfo ci) {
+        if ((Object) this instanceof ServerPlayer player) net.dawson.adorablehamsterpets.flute.FlutePerformanceManager.cancel(player);
         if (!this.level().isClientSide()) {
             net.dawson.adorablehamsterpets.util.HamsterRenderTracker.onPlayerDisconnect(this.getUUID());
         }
@@ -1293,7 +1296,9 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
             }
 
             // Update Hamster timers before packaging into projectile NBT
-            hamster.throwCooldownEndTick = currentTime + config.hamsterThrowCooldown.get();
+            hamster.throwCooldownEndTick = currentTime + FeatherYeetingStatusEffect.calculateThrowCooldownDuration(
+                    config.hamsterThrowCooldown.get(), self.hasEffect(ModStatusEffects.FEATHER_YEETING),
+                    config.featherYeetingCooldownReductionPercent.get());
             CompoundTag updatedShoulderNbt = HamsterNbtUtil.saveToHamsterState(hamster).toNbt();
 
             // Create Projectile
@@ -1637,94 +1642,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         return false;
     }
 
-    /**
-     * Detects when player gets the Hamster Tips guidebook. Plays FX once
-     */
-    @Unique
-    private void tickGuideBookTracking() {
-        Player self = (Player) (Object) this;
-        if (self.level().isClientSide() || !(self instanceof ServerPlayer player)) return;
 
-        // Once per second
-        if (++this.ahp$guideBookCheckTimer < AHP_GUIDEBOOK_CHECK_INTERVAL_TICKS) return;
-        this.ahp$guideBookCheckTimer = 0;
-
-        boolean hasNow = this.ahp$computeHasGuideBook(player);
-
-        // Init guard
-        if (!this.ahp$guideBookTrackingInitialized) {
-            this.ahp$initGuideBookTracking(hasNow);
-            this.ahp$guideBookCheckGracePeriodTimer = 0;
-            return;
-        }
-
-        if (hasNow) {
-            // Book is present. Reset grace timer
-            this.ahp$guideBookCheckGracePeriodTimer = 0;
-
-            // Edge: No -> Yes
-            if (!this.ahp$cachedHasGuideBook) {
-                NetworkManager.sendToPlayer(player, new PlayGuidebookEffectsPayload(false));
-                this.ahp$cachedHasGuideBook = true;
-            }
-        } else {
-            // Book is missing
-            if (this.ahp$cachedHasGuideBook) {
-                // Start/continue grace period
-                this.ahp$guideBookCheckGracePeriodTimer++;
-
-                // 30 seconds = 30 checks (runs once per second)
-                if (this.ahp$guideBookCheckGracePeriodTimer >= 30) {
-                    this.ahp$cachedHasGuideBook = false;
-                }
-            } else {
-                // Consider the guidebook officially lost
-                if (Configs.AHP_UI.enableAutoGuidebookDeliveryFallback) {
-                    if (ahp$tryFallbackDelivery(player)) {
-                        this.ahp$cachedHasGuideBook = true;
-                        this.ahp$guideBookCheckGracePeriodTimer = 0;
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Executes a visual scan for a hamster to trigger fallback guidebook delivery.
-     */
-    @Unique
-    private boolean ahp$tryFallbackDelivery(ServerPlayer player) {
-        PlayerAdvancements advancementTracker = player.getAdvancements();
-        Identifier flagAdvId = Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "technical/has_received_initial_guidebook");
-        AdvancementHolder flagAdvancementEntry = player.level().getServer().getAdvancements().get(flagAdvId);
-
-        // Abort if they've already received the initial delivery at some point
-        if (flagAdvancementEntry == null || advancementTracker.getOrStartProgress(flagAdvancementEntry).isDone()) {
-            return false;
-        }
-
-        double searchRadius = 10.0;
-        AABB searchBox = player.getBoundingBox().inflate(searchRadius);
-        List<HamsterEntity> nearbyHamsters = player.level().getEntitiesOfClass(
-                HamsterEntity.class,
-                searchBox,
-                EntitySelector.ENTITY_STILL_ALIVE
-        );
-
-        for (HamsterEntity hamster : nearbyHamsters) {
-            // Check if looking at the hamster with a 1-block padding to make it forgiving
-            if (EntityTargetingUtil.isLookingAt(player, hamster, searchRadius, 1.0)) {
-
-                // Deliver guidebook: (grant advancement, send fallback message, play effects, don't close screen)
-                AdorableHamsterPets.deliverGuidebook(player, true, true, true, false);
-
-                AdorableHamsterPets.LOGGER.info("Delivered 'Hamster Tips' guidebook to player {} via visual fallback.", player.getName().getString());
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     // Check for yummy rocks. Prioritize exposed ones.
     @Unique

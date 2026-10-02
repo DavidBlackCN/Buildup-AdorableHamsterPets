@@ -21,10 +21,17 @@ public class ModItemGroups {
                     .icon(() -> new ItemStack(ModItems.HAMSTER_SPAWN_EGG.get()))
                     .displayItems((featureSet, creativeOutput) -> {
                         ItemCollector output = creativeOutput::accept;
-                        output.add(ModItems.HAMSTER_GUIDE_BOOK.get());
+                        if (net.dawson.adorablehamsterpets.integration.guidebook.GuidebookIntegration.isAvailable()) {
+                            output.add(ModItems.HAMSTER_GUIDE_BOOK.get());
+                        }
                         output.add(ModItems.MUSIC_DISC_CHEESE.get());
                         output.add(ModItems.MUSIC_DISC_BLUE_CHEESE.get());
                         output.add(ModItems.MUSIC_DISC_PARMESAN.get());
+                        output.add(ModItems.MUSIC_DISC_ACORN.get());
+                        output.add(ModItems.ACORN_RING.get());
+                        output.add(ModItems.ACORN_FLUTE_LUSH.get());
+                        output.add(ModItems.ACORN_FLUTE_EMBER.get());
+                        output.add(ModItems.ACORN_FLUTE_HARMONY.get());
                         output.add(ModItems.CHEESE.get());
                         output.add(ModItems.HAMSTER_FOOD_MIX.get());
                         output.add(ModItems.CUCUMBER.get());

@@ -3,7 +3,6 @@ package net.dawson.adorablehamsterpets.client.option;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 /** Holds the mod's key mappings. */
 public class ModKeyBindings {
@@ -42,8 +41,8 @@ public class ModKeyBindings {
     public static void init() {
         THROW_HAMSTER_KEY = new KeyMapping(
                 KEY_THROW_HAMSTER,
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_G, // Default to 'G'
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_G, // Default to 'G'
                 KEY_CATEGORY_AHP
         );
 
@@ -79,29 +78,29 @@ public class ModKeyBindings {
 
         GENETICS_VISUALIZER_VAR_UP_KEY = new KeyMapping(
                 KEY_GENETICS_VISUALIZER_VAR_UP,
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_RIGHT,
                 KEY_CATEGORY_AHP
         );
 
         GENETICS_VISUALIZER_VAR_DOWN_KEY = new KeyMapping(
                 KEY_GENETICS_VISUALIZER_VAR_DOWN,
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_LEFT,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_LEFT,
                 KEY_CATEGORY_AHP
         );
 
         GENETICS_VISUALIZER_MUT_UP_KEY = new KeyMapping(
                 KEY_GENETICS_VISUALIZER_MUT_UP,
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_UP,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_UP,
                 KEY_CATEGORY_AHP
         );
 
         GENETICS_VISUALIZER_MUT_DOWN_KEY = new KeyMapping(
                 KEY_GENETICS_VISUALIZER_MUT_DOWN,
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_DOWN,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_DOWN,
                 KEY_CATEGORY_AHP
         );
 

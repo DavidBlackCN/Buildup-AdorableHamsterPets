@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_kitchen_drawer/support_the_mod",
+  "name": "book.adorablehamsterpets.entry.support_the_mod",
+  "category": "adorablehamsterpets:the_kitchen_drawer",
+  "icon": "minecraft:emerald",
+  "x": 0,
+  "y": 0,
+  "sort_number": 4,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.support_the_mod",
+      "text": "book.adorablehamsterpets.entry.support_the_mod.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.support_the_mod.page2.body"
+    }
+  ]
+}

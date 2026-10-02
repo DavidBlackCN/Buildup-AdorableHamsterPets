@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/hide_and_seek",
+  "name": "book.adorablehamsterpets.entry.hide_and_seek",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "minecraft:spyglass",
+  "x": 0,
+  "y": 0,
+  "sort_number": 8,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.hide_and_seek",
+      "text": "book.adorablehamsterpets.entry.hide_and_seek.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.hide_and_seek.page2.body"
+    }
+  ]
+}

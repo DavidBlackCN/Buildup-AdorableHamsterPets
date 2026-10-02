@@ -6,6 +6,10 @@ import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.block.custom.WoodVariant;
 import net.dawson.adorablehamsterpets.client.particle.PixieDustParticleTheme;
 import net.minecraft.core.particles.ParticleType;
+import net.dawson.adorablehamsterpets.client.particle.AcornFluteNoteParticleEffect;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.EnumMap;
@@ -24,6 +28,19 @@ public class ModParticles {
 
     // Map to link each Pixie Dust theme to a particle type
     public static final Map<PixieDustParticleTheme, RegistrySupplier<SimpleParticleType>> PIXIE_DUST = new EnumMap<>(PixieDustParticleTheme.class);
+
+    public static final RegistrySupplier<ParticleType<AcornFluteNoteParticleEffect>> ACORN_FLUTE_NOTE =
+            PARTICLE_TYPES.register("acorn_flute_note", () -> new ParticleType<AcornFluteNoteParticleEffect>(false) {
+                @Override
+                public MapCodec<AcornFluteNoteParticleEffect> codec() {
+                    return AcornFluteNoteParticleEffect.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, AcornFluteNoteParticleEffect> streamCodec() {
+                    return AcornFluteNoteParticleEffect.PACKET_CODEC;
+                }
+            });
 
     static {
         for (WoodVariant variant : WoodVariant.values()) {

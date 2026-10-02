@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
@@ -34,6 +34,7 @@ public class BlockJiggleRenderer {
     public static void render(Minecraft client, PoseStack matrices, SubmitNodeCollector submitNodes, Vec3 cameraPos, float tickDelta) {
         if (client.level == null) return;
 
+        BlockModelResolver blockModels = new BlockModelResolver(client.getModelManager());
         long worldTime = client.level.getGameTime();
         for (var entry : BlockJiggleManager.INSTANCE.getActiveJiggles()) {
             long posLong = entry.getLongKey();
@@ -56,10 +57,10 @@ public class BlockJiggleRenderer {
             applyJiggleTransform(matrices, pos, tickDelta, worldTime);
 
             // Use getLightmapCoordinates to make fake block match real block's lighting
-            int light = LevelRenderer.getLightCoords(client.level, pos);
+            int light = LightCoordsUtil.getLightCoords(client.level, pos);
 
             BlockModelRenderState renderState = new BlockModelRenderState();
-            client.blockModelResolver.update(renderState, state, BlockDisplayContext.create());
+            blockModels.update(renderState, state, BlockDisplayContext.create());
             renderState.submit(matrices, submitNodes, light, OverlayTexture.NO_OVERLAY, -1);
 
             matrices.popPose();
@@ -109,9 +110,9 @@ public class BlockJiggleRenderer {
         // --- Transformation Application ---
         // Center pivot, apply transforms, un-center
         matrices.translate(0.5 + dx, 0.5 + dy, 0.5 + dz);
-        matrices.mulPose(Axis.XP.rotationDegrees(rotX));
-        matrices.mulPose(Axis.YP.rotationDegrees(rotY));
-        matrices.mulPose(Axis.ZP.rotationDegrees(rotZ));
+        matrices.rotate(Axis.XP.rotationDegrees(rotX));
+        matrices.rotate(Axis.YP.rotationDegrees(rotY));
+        matrices.rotate(Axis.ZP.rotationDegrees(rotZ));
         matrices.translate(-0.5, -0.5, -0.5);
     }
 }

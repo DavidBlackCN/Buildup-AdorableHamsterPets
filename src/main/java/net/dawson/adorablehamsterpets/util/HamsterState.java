@@ -3,165 +3,163 @@ package net.dawson.adorablehamsterpets.util;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
+import net.dawson.adorablehamsterpets.entity.custom.RedstoneFeverState;
+import net.dawson.adorablehamsterpets.flute.FluteProgressState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
+
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-// Data-holder record
+/**
+ * Immutable transfer snapshot for moving one hamster through shoulder, projectile, and other NBT-backed paths.
+ */
 public record HamsterState(
-        UUID entityUuid,
-        CompoundTag genomeNbt,
+        IdentityData identityData,
         float health,
         CompoundTag inventoryNbt,
-        int breedingAge,
-        long throwCooldownEndTick,
-        GreenBeanBuffData greenBeanBuffData,
-        int autoEatCooldownTicks,
-        Optional<String> customName,
-        int flowerPosition,
-        int animationPersonalityId,
-        MiniGameBehaviorData seekingBehaviorData,
-        WanderModeData wanderModeData,
-        int hamsterFlags,
-        long totalAgeTicks,
-        int timesBred
+        LifeHistoryData lifeHistoryData,
+        StatusData statusData,
+        AppearanceData appearanceData,
+        BehaviorData behaviorData,
+        HamsterConditionData conditionData,
+        FluteProgressState.TransferData fluteProgressData
 ) {
 
+    /* ───────────────────────────────────────────────────────────────────────────────
+     *        Constants
+     * ──────────────────────────────────────────────────────────────────────────────*/
+
     public static final Codec<CompoundTag> NBT_COMPOUND_CODEC = Codec.PASSTHROUGH.comapFlatMap(
-            (dynamic) -> {
+            dynamic -> {
                 Tag element = dynamic.convert(NbtOps.INSTANCE).getValue();
                 if (element instanceof CompoundTag compound) {
                     return DataResult.success(compound);
                 }
                 return DataResult.error(() -> "Not a compound NBT: " + element);
             },
-            (nbt) -> new Dynamic<>(NbtOps.INSTANCE, nbt)
+            nbt -> new Dynamic<>(NbtOps.INSTANCE, nbt)
     );
 
-    // --- Inner Record for Mini-Game Behavior Data ---
-    public record MiniGameBehaviorData(
-            boolean isPrimedToSeekDiamonds,
-            long foundOreCooldownEndTick,
-            long cropSnackCooldownEndTick,
-            long hideAndSeekCooldownEndTick,
-            Optional<BlockPos> currentOreTarget
-    ) {
-        public static final Codec<MiniGameBehaviorData> CODEC = RecordCodecBuilder.create(instance ->
+    private static Codec<HamsterState> createCodec() {
+        return RecordCodecBuilder.create(instance ->
                 instance.group(
-                        Codec.BOOL.fieldOf("isPrimedToSeekDiamonds").orElse(false).forGetter(MiniGameBehaviorData::isPrimedToSeekDiamonds),
-                        Codec.LONG.fieldOf("foundOreCooldownEndTick").orElse(0L).forGetter(MiniGameBehaviorData::foundOreCooldownEndTick),
-                        Codec.LONG.fieldOf("cropSnackCooldownEndTick").orElse(0L).forGetter(MiniGameBehaviorData::cropSnackCooldownEndTick),
-                        Codec.LONG.fieldOf("hideAndSeekCooldownEndTick").orElse(0L).forGetter(MiniGameBehaviorData::hideAndSeekCooldownEndTick),
-
-                        BlockPos.CODEC.optionalFieldOf("currentOreTarget").forGetter(MiniGameBehaviorData::currentOreTarget)
-                ).apply(instance, MiniGameBehaviorData::new)
+                        IdentityData.CODEC.forGetter(HamsterState::identityData),
+                        Codec.FLOAT.fieldOf("health").forGetter(HamsterState::health),
+                        NBT_COMPOUND_CODEC.fieldOf("inventoryNbt").forGetter(HamsterState::inventoryNbt),
+                        LifeHistoryData.CODEC.forGetter(HamsterState::lifeHistoryData),
+                        StatusData.CODEC.forGetter(HamsterState::statusData),
+                        AppearanceData.CODEC.forGetter(HamsterState::appearanceData),
+                        BehaviorData.CODEC.forGetter(HamsterState::behaviorData),
+                        HamsterConditionData.CODEC.forGetter(HamsterState::conditionData),
+                        FluteProgressState.TransferData.CODEC
+                                .optionalFieldOf("fluteProgress", FluteProgressState.TransferData.empty())
+                                .forGetter(HamsterState::fluteProgressData)
+                ).apply(instance, HamsterState::new)
         );
-
-        public static MiniGameBehaviorData empty() {
-            return new MiniGameBehaviorData(false, 0L, 0L, 0L, Optional.empty());
-        }
     }
 
-    // --- Inner Record for Green Bean Buff Data ---
-    public record GreenBeanBuffData(
-            long greenBeanBuffEndTick,
-            long greenBeanBuffDuration,
-            CompoundTag activeEffectsNbt
-    ) {
-        public static final Codec<GreenBeanBuffData> CODEC = RecordCodecBuilder.create(instance ->
-                instance.group(
-                        Codec.LONG.fieldOf("greenBeanBuffEndTick").orElse(0L).forGetter(GreenBeanBuffData::greenBeanBuffEndTick),
-                        Codec.LONG.fieldOf("greenBeanBuffDuration").orElse(0L).forGetter(GreenBeanBuffData::greenBeanBuffDuration),
-                        NBT_COMPOUND_CODEC.fieldOf("activeEffectsNbt").forGetter(GreenBeanBuffData::activeEffectsNbt)
-                ).apply(instance, GreenBeanBuffData::new)
-        );
-
-        public static GreenBeanBuffData empty() {
-            return new GreenBeanBuffData(0L, 0L, new CompoundTag());
-        }
+    public HamsterState {
+        Objects.requireNonNull(fluteProgressData, "fluteProgressData");
     }
 
-    // --- Inner Record for Wander Mode/Hamster Bed Data ---
-    public record WanderModeData(
-            Optional<GlobalPos> linkedBedPos,
-            boolean bypassNextSleepDelay
-    ) {
-        public static final Codec<WanderModeData> CODEC = RecordCodecBuilder.create(instance ->
-                instance.group(
-                        GlobalPos.CODEC.optionalFieldOf("linkedBedPos").forGetter(WanderModeData::linkedBedPos),
-                        Codec.BOOL.fieldOf("bypassNextSleepDelay").orElse(false).forGetter(WanderModeData::bypassNextSleepDelay)
-                ).apply(instance, WanderModeData::new)
-        );
+    /* ──────────────────────────────────────────────────────────────────────────────
+     *        Public API Methods
+     * ───────────────────────────────────────────────────────────────────────────────*/
 
-        public static WanderModeData empty() {
-            return new WanderModeData(Optional.empty(), false);
-        }
+    // --- Compatibility Accessors ---
+    // Backwards compat for existing call sites while storage remains grouped by domain
+    public UUID entityUuid() {
+        return this.identityData.entityUuid();
     }
 
-    // --- Lazy Initialized Main Codec ---
-    private static Codec<HamsterState> CODEC;
+    public CompoundTag genomeNbt() {
+        return this.identityData.genomeNbt();
+    }
+
+    public Optional<String> customName() {
+        return this.identityData.customName();
+    }
+
+    public int breedingAge() {
+        return this.lifeHistoryData.breedingAge();
+    }
+
+    public long totalAgeTicks() {
+        return this.lifeHistoryData.totalAgeTicks();
+    }
+
+    public int timesBred() {
+        return this.lifeHistoryData.timesBred();
+    }
+
+    public long throwCooldownEndTick() {
+        return this.statusData.throwCooldownEndTick();
+    }
+
+    public GreenBeanBuffData greenBeanBuffData() {
+        return this.statusData.greenBeanBuffData();
+    }
+
+    public int autoEatCooldownTicks() {
+        return this.statusData.autoEatCooldownTicks();
+    }
+
+    public int flowerPosition() {
+        return this.appearanceData.flowerPosition();
+    }
+
+    public int animationPersonalityId() {
+        return this.appearanceData.animationPersonalityId();
+    }
+
+    public boolean armorVisible() {
+        return this.appearanceData.armorVisible();
+    }
+
+    public MiniGameBehaviorData seekingBehaviorData() {
+        return this.behaviorData.seekingBehaviorData();
+    }
+
+    public WanderModeData wanderModeData() {
+        return this.behaviorData.wanderModeData();
+    }
+
+    public int hamsterFlags() {
+        return this.behaviorData.hamsterFlags();
+    }
 
     public static Codec<HamsterState> getCodec() {
-        if (CODEC == null) {
-            CODEC = RecordCodecBuilder.create(instance ->
-                    instance.group(
-                    UUIDUtil.AUTHLIB_CODEC.fieldOf("entityUuid").forGetter(HamsterState::entityUuid),
-                    NBT_COMPOUND_CODEC.fieldOf("genomeNbt").forGetter(HamsterState::genomeNbt),
-                    Codec.FLOAT.fieldOf("health").forGetter(HamsterState::health),
-                    NBT_COMPOUND_CODEC.fieldOf("inventoryNbt").forGetter(HamsterState::inventoryNbt),
-                    Codec.INT.fieldOf("breedingAge").forGetter(HamsterState::breedingAge),
-                    Codec.LONG.fieldOf("throwCooldownEndTick").forGetter(HamsterState::throwCooldownEndTick),
-                    GreenBeanBuffData.CODEC.fieldOf("greenBeanBuffData").orElse(GreenBeanBuffData.empty()).forGetter(HamsterState::greenBeanBuffData),
-                    Codec.INT.fieldOf("autoEatCooldownTicks").forGetter(HamsterState::autoEatCooldownTicks),
-                    Codec.STRING.optionalFieldOf("customName").forGetter(HamsterState::customName),
-                    Codec.INT.fieldOf("flowerPosition").orElse(0).forGetter(HamsterState::flowerPosition),
-                    Codec.INT.fieldOf("animationPersonalityId").orElse(1).forGetter(HamsterState::animationPersonalityId),
-                    MiniGameBehaviorData.CODEC.fieldOf("seekingBehaviorData").orElse(MiniGameBehaviorData.empty()).forGetter(HamsterState::seekingBehaviorData),
-                    WanderModeData.CODEC.fieldOf("wanderModeData").orElse(WanderModeData.empty()).forGetter(HamsterState::wanderModeData),
-                    Codec.INT.fieldOf("hamsterFlags").orElse(0).forGetter(HamsterState::hamsterFlags),
-                    Codec.LONG.fieldOf("totalAgeTicks").orElse(0L).forGetter(HamsterState::totalAgeTicks),
-                    Codec.INT.fieldOf("timesBred").orElse(0).forGetter(HamsterState::timesBred)
-            ).apply(instance, HamsterState::new)
-            );
-        }
-        return CODEC;
+        return CodecHolder.CODEC;
     }
 
-    /**
-     * Creates a copy of this state with updated flags.
-     * Used to make tweaks to the NBT data.
-     */
     public HamsterState withFlags(int newFlags) {
         return new HamsterState(
-                this.entityUuid, this.genomeNbt, this.health, this.inventoryNbt,
-                this.breedingAge, this.throwCooldownEndTick, this.greenBeanBuffData,
-                this.autoEatCooldownTicks, this.customName, this.flowerPosition,
-                this.animationPersonalityId, this.seekingBehaviorData,
-                this.wanderModeData, newFlags, this.totalAgeTicks, this.timesBred
+                this.identityData,
+                this.health,
+                this.inventoryNbt,
+                this.lifeHistoryData,
+                this.statusData,
+                this.appearanceData,
+                this.behaviorData.withHamsterFlags(newFlags),
+                this.conditionData,
+                this.fluteProgressData
         );
     }
 
-    /**
-     * Serializes this record into an NbtCompound.
-     * @return The NbtCompound representation of this data.
-     */
     public CompoundTag toNbt() {
         return (CompoundTag) getCodec().encodeStart(NbtOps.INSTANCE, this)
                 .getOrThrow(error -> new IllegalStateException("Could not encode HamsterState: " + error));
     }
 
-    /**
-     * Deserializes an NbtCompound into a HamsterState record.
-     * @param nbt The NbtCompound to read from.
-     * @return An Optional containing the deserialized data, or empty if deserialization fails.
-     */
     public static Optional<HamsterState> fromNbt(CompoundTag nbt) {
         // --- Legacy Migration Shim ---
         // Convert v3.5.0 variants to v3.6.0 genome NBT to prevent shoulder hamsters being deleted
@@ -178,5 +176,212 @@ public record HamsterState(
 
         return getCodec().parse(NbtOps.INSTANCE, nbt)
                 .resultOrPartial(AdorableHamsterPets.LOGGER::error);
+    }
+
+    public record IdentityData(UUID entityUuid, CompoundTag genomeNbt, Optional<String> customName) {
+
+        private static final MapCodec<IdentityData> CODEC = RecordCodecBuilder.mapCodec(instance ->
+                instance.group(
+                        UUIDUtil.AUTHLIB_CODEC.fieldOf("entityUuid").forGetter(IdentityData::entityUuid),
+                        NBT_COMPOUND_CODEC.fieldOf("genomeNbt").forGetter(IdentityData::genomeNbt),
+                        Codec.STRING.optionalFieldOf("customName").forGetter(IdentityData::customName)
+                ).apply(instance, IdentityData::new)
+        );
+    }
+
+    public record LifeHistoryData(int breedingAge, long totalAgeTicks, int timesBred) {
+
+        private static final MapCodec<LifeHistoryData> CODEC = RecordCodecBuilder.mapCodec(instance ->
+                instance.group(
+                        Codec.INT.fieldOf("breedingAge").forGetter(LifeHistoryData::breedingAge),
+                        Codec.LONG.optionalFieldOf("totalAgeTicks", 0L)
+                                .forGetter(LifeHistoryData::totalAgeTicks),
+                        Codec.INT.optionalFieldOf("timesBred", 0)
+                                .forGetter(LifeHistoryData::timesBred)
+                ).apply(instance, LifeHistoryData::new)
+        );
+    }
+
+    public record StatusData(
+            long throwCooldownEndTick,
+            GreenBeanBuffData greenBeanBuffData,
+            int autoEatCooldownTicks
+    ) {
+
+        private static final MapCodec<StatusData> CODEC = RecordCodecBuilder.mapCodec(instance ->
+                instance.group(
+                        Codec.LONG.fieldOf("throwCooldownEndTick").forGetter(StatusData::throwCooldownEndTick),
+                        GreenBeanBuffData.CODEC.fieldOf("greenBeanBuffData")
+                                .orElse(GreenBeanBuffData.empty())
+                                .forGetter(StatusData::greenBeanBuffData),
+                        Codec.INT.fieldOf("autoEatCooldownTicks").forGetter(StatusData::autoEatCooldownTicks)
+                ).apply(instance, StatusData::new)
+        );
+    }
+
+    public record AppearanceData(int flowerPosition, int animationPersonalityId, boolean armorVisible) {
+
+        private static final MapCodec<AppearanceData> CODEC = RecordCodecBuilder.mapCodec(instance ->
+                instance.group(
+                        Codec.INT.optionalFieldOf("flowerPosition", 0)
+                                .forGetter(AppearanceData::flowerPosition),
+                        Codec.INT.optionalFieldOf("animationPersonalityId", 1)
+                                .forGetter(AppearanceData::animationPersonalityId),
+                        Codec.BOOL.optionalFieldOf("armorVisible", true)
+                                .forGetter(AppearanceData::armorVisible)
+                ).apply(instance, AppearanceData::new)
+        );
+    }
+
+    public record BehaviorData(
+            MiniGameBehaviorData seekingBehaviorData,
+            WanderModeData wanderModeData,
+            int hamsterFlags,
+            int knockedOutTimer,
+            int sulkTimer
+    ) {
+
+        private static final MapCodec<BehaviorData> CODEC = RecordCodecBuilder.mapCodec(instance ->
+                instance.group(
+                        MiniGameBehaviorData.CODEC.fieldOf("seekingBehaviorData")
+                                .orElse(MiniGameBehaviorData.empty())
+                                .forGetter(BehaviorData::seekingBehaviorData),
+                        WanderModeData.CODEC.fieldOf("wanderModeData")
+                                .orElse(WanderModeData.empty())
+                                .forGetter(BehaviorData::wanderModeData),
+                        Codec.INT.optionalFieldOf("hamsterFlags", 0)
+                                .forGetter(BehaviorData::hamsterFlags),
+                        Codec.INT.optionalFieldOf("knockedOutTimer", 0)
+                                .forGetter(BehaviorData::knockedOutTimer),
+                        Codec.INT.optionalFieldOf("sulkTimer", 0)
+                                .forGetter(BehaviorData::sulkTimer)
+                ).apply(instance, BehaviorData::new)
+        );
+
+        public BehaviorData(
+                MiniGameBehaviorData seekingBehaviorData,
+                WanderModeData wanderModeData,
+                int hamsterFlags) {
+            this(seekingBehaviorData, wanderModeData, hamsterFlags, 0, 0);
+        }
+
+        public BehaviorData withHamsterFlags(int newFlags) {
+            return new BehaviorData(
+                    this.seekingBehaviorData,
+                    this.wanderModeData,
+                    newFlags,
+                    this.knockedOutTimer,
+                    this.sulkTimer);
+        }
+    }
+
+    /**
+     * Typed transfer boundary for mutually exclusive hamster conditions.
+     */
+    public record HamsterConditionData(RedstoneFeverState.TransferData redstoneFeverData) {
+
+        private static final MapCodec<HamsterConditionData> CODEC = RecordCodecBuilder.mapCodec(instance ->
+                instance.group(
+                        RedstoneFeverState.TransferData.CODEC
+                                .optionalFieldOf("redstoneFeverNbt", RedstoneFeverState.TransferData.healthy())
+                                .forGetter(HamsterConditionData::redstoneFeverData)
+                ).apply(instance, HamsterConditionData::new)
+        );
+
+        /*
+         * TODO Ancient/Void Hamsters:
+         * Replace derived ActiveCondition with a sealed condition variant once both data contracts exist.
+         * Give Ancient and Void conditions typed transfer records and codecs beside their runtime state.
+         * Keep Healthy, Redstone Fever, Ancient, and Void mutually exclusive.
+         */
+        public ActiveCondition activeCondition() {
+            return this.redstoneFeverData.fevered()
+                    ? ActiveCondition.REDSTONE_FEVER
+                    : ActiveCondition.HEALTHY;
+        }
+
+        public static HamsterConditionData capture(RedstoneFeverState state) {
+            return new HamsterConditionData(state.createTransferData());
+        }
+
+        public void applyTo(RedstoneFeverState state) {
+            state.applyTransferData(this.redstoneFeverData);
+        }
+    }
+
+    public enum ActiveCondition {
+        HEALTHY,
+        REDSTONE_FEVER
+    }
+
+    public record MiniGameBehaviorData(
+            boolean isPrimedToSeekDiamonds,
+            long foundOreCooldownEndTick,
+            long cropSnackCooldownEndTick,
+            long hideAndSeekCooldownEndTick,
+            Optional<BlockPos> currentOreTarget
+    ) {
+
+        public static final Codec<MiniGameBehaviorData> CODEC = RecordCodecBuilder.create(instance ->
+                instance.group(
+                        Codec.BOOL.optionalFieldOf("isPrimedToSeekDiamonds", false)
+                                .forGetter(MiniGameBehaviorData::isPrimedToSeekDiamonds),
+                        Codec.LONG.optionalFieldOf("foundOreCooldownEndTick", 0L)
+                                .forGetter(MiniGameBehaviorData::foundOreCooldownEndTick),
+                        Codec.LONG.optionalFieldOf("cropSnackCooldownEndTick", 0L)
+                                .forGetter(MiniGameBehaviorData::cropSnackCooldownEndTick),
+                        Codec.LONG.optionalFieldOf("hideAndSeekCooldownEndTick", 0L)
+                                .forGetter(MiniGameBehaviorData::hideAndSeekCooldownEndTick),
+                        BlockPos.CODEC.optionalFieldOf("currentOreTarget")
+                                .forGetter(MiniGameBehaviorData::currentOreTarget)
+                ).apply(instance, MiniGameBehaviorData::new)
+        );
+
+        public static MiniGameBehaviorData empty() {
+            return new MiniGameBehaviorData(false, 0L, 0L, 0L, Optional.empty());
+        }
+    }
+
+    public record GreenBeanBuffData(
+            long greenBeanBuffEndTick,
+            long greenBeanBuffDuration,
+            CompoundTag activeEffectsNbt
+    ) {
+
+        public static final Codec<GreenBeanBuffData> CODEC = RecordCodecBuilder.create(instance ->
+                instance.group(
+                        Codec.LONG.optionalFieldOf("greenBeanBuffEndTick", 0L)
+                                .forGetter(GreenBeanBuffData::greenBeanBuffEndTick),
+                        Codec.LONG.optionalFieldOf("greenBeanBuffDuration", 0L)
+                                .forGetter(GreenBeanBuffData::greenBeanBuffDuration),
+                        NBT_COMPOUND_CODEC.fieldOf("activeEffectsNbt")
+                                .forGetter(GreenBeanBuffData::activeEffectsNbt)
+                ).apply(instance, GreenBeanBuffData::new)
+        );
+
+        public static GreenBeanBuffData empty() {
+            return new GreenBeanBuffData(0L, 0L, new CompoundTag());
+        }
+    }
+
+    public record WanderModeData(Optional<GlobalPos> linkedBedPos, boolean bypassNextSleepDelay) {
+
+        public static final Codec<WanderModeData> CODEC = RecordCodecBuilder.create(instance ->
+                instance.group(
+                        GlobalPos.CODEC.optionalFieldOf("linkedBedPos")
+                                .forGetter(WanderModeData::linkedBedPos),
+                        Codec.BOOL.optionalFieldOf("bypassNextSleepDelay", false)
+                                .forGetter(WanderModeData::bypassNextSleepDelay)
+                ).apply(instance, WanderModeData::new)
+        );
+
+        public static WanderModeData empty() {
+            return new WanderModeData(Optional.empty(), false);
+        }
+    }
+
+    private static final class CodecHolder {
+
+        private static final Codec<HamsterState> CODEC = createCodec();
     }
 }

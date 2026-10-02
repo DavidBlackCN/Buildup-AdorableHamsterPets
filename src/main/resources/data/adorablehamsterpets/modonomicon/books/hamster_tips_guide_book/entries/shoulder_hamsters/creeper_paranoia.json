@@ -1,0 +1,23 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:shoulder_hamsters/creeper_paranoia",
+  "name": "book.adorablehamsterpets.entry.creeper_paranoia",
+  "category": "adorablehamsterpets:shoulder_hamsters",
+  "icon": "minecraft:gunpowder",
+  "x": 0,
+  "y": 0,
+  "sort_number": 2,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.creeper_paranoia",
+      "text": "book.adorablehamsterpets.entry.creeper_paranoia.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:empty",
+      "id": "page_2"
+    }
+  ]
+}

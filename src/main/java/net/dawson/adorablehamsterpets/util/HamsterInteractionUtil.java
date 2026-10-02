@@ -16,7 +16,7 @@ import net.dawson.adorablehamsterpets.networking.payload.PlayShoulderMountSoundP
 import net.dawson.adorablehamsterpets.screen.HamsterScreenHandlerFactory;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -205,7 +205,7 @@ public final class HamsterInteractionUtil {
     // --- Taming ---
     public static InteractionResult handleTaming(HamsterEntity hamster, Player player, ItemStack stack, InteractionHand hand) {
         if (!hamster.isTame()) {
-            boolean isTamingFood = ConfigDataCache.isTamingFood(stack);
+            boolean isTamingFood = HamsterLureUtil.isTamingItem(stack);
             boolean isSneaking = player.isShiftKeyDown();
 
             // --- 1. Normal Taming Path ---
@@ -239,7 +239,7 @@ public final class HamsterInteractionUtil {
                         if (hamster.isNoAi()) {
                             hamster.setNoAi(false);
                             hamster.setNoGravity(false);
-                            hamster.setInvulnerable(false);
+                            hamster.setPermanentlyInvulnerable(false);
                         }
 
                         // Play celebrate sound only on success
@@ -392,7 +392,7 @@ public final class HamsterInteractionUtil {
 
                 if (!currentArmor.isEmpty()) {
                     if (!player.getInventory().add(currentArmor)) {
-                        player.drop(currentArmor, false);
+                        player.drop(currentArmor, false, net.minecraft.util.Prediction.SERVER_ONLY);
                     }
                 }
             }
@@ -410,12 +410,7 @@ public final class HamsterInteractionUtil {
                 if (hamster.isSleeping()) {
                     HamsterBedUtil.wakeUpFromBed(hamster, true);
                 } else if (hamster.isKnockedOut()) {
-                    SoundEvent wakeUpSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_WAKE_UP_SOUNDS, hamster.getRandom());
-                    if (wakeUpSound != null)
-                        world.playSound(null, hamster.blockPosition(), wakeUpSound, SoundSource.NEUTRAL, 1.0F, 1.0F);
-                    hamster.setKnockedOut(false);
-                    hamster.setSitting(false, true);
-                    hamster.triggerAnimOnServer("mainController", "wakeup_from_ko");
+                    hamster.wakeUpFromKnockout();
                 } else if (hamster.isCelebratingDiamond()) {
                     hamster.setCelebratingDiamond(false);
                     hamster.setSitting(false, true);
@@ -439,7 +434,7 @@ public final class HamsterInteractionUtil {
         if (hamster.isHoldingMouthItem()) {
             if (!hamster.level().isClientSide()) {
                 ItemStack retrievedStack = hamster.getMouthItemStack().copy();
-                player.getInventory().placeItemBackInInventory(hamster.getMouthItemStack().copy());
+                player.getInventory().placeItemBackInInventory(hamster.getMouthItemStack().copy(), net.minecraft.util.Prediction.SERVER_ONLY);
 
                 hamster.setMouthItemStack(ItemStack.EMPTY);
                 hamster.setGenericInteractionTimer(0);
@@ -465,12 +460,14 @@ public final class HamsterInteractionUtil {
 
     // --- Accessory Application ---
     public static InteractionResult handleAccessoryInteraction(HamsterEntity hamster, Player player, ItemStack stack, InteractionHand hand) {
-        if (hamster.canPlaceItem(HamsterInventoryUtil.ACCESSORY_SLOT_INDEX, stack) && !player.isShiftKeyDown()) {
+        if (hamster.canPlaceItem(HamsterInventoryUtil.ACCESSORY_SLOT_INDEX, stack)
+                && HamsterInteractionGestureUtil.isAccessoryEquipGesture(player.isShiftKeyDown(),
+                        stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.FLOWERS))) {
             if (!hamster.level().isClientSide()) {
                 ItemStack currentAccessory = hamster.getItems().get(HamsterInventoryUtil.ACCESSORY_SLOT_INDEX);
 
                 // If holding flower and hamster already has same flower, cycle position
-                if (stack.is(ItemTags.FLOWERS) && currentAccessory.is(ItemTags.FLOWERS) && ItemStack.isSameItem(stack, currentAccessory)) {
+                if (stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.FLOWERS) && currentAccessory.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.FLOWERS) && ItemStack.isSameItem(stack, currentAccessory)) {
                     int currentPos = hamster.getEntityData().get(HamsterEntity.FLOWER_POS);
                     int nextPos = (currentPos % 3) + 1;
                     hamster.getEntityData().set(HamsterEntity.FLOWER_POS, nextPos);
@@ -490,7 +487,7 @@ public final class HamsterInteractionUtil {
                     hamster.level().playSound(null, hamster.blockPosition(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
                     ParticleEffectsUtil.spawnParticles(hamster.level(), new Vec3(hamster.getX(), hamster.getY() + hamster.getBbHeight() * 0.75, hamster.getZ()), new ItemParticleOption(ParticleTypes.ITEM, toEquip.getItem()), 7, new Vec3(hamster.getBbWidth() / 2.0, hamster.getBbHeight() / 2.0, hamster.getBbWidth() / 2.0), 0.0);
 
-                    if (toEquip.is(ItemTags.FLOWERS) && player instanceof ServerPlayer serverPlayer) {
+                    if (toEquip.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.FLOWERS) && player instanceof ServerPlayer serverPlayer) {
                         ModCriteria.APPLIED_FLOWER.get().trigger(serverPlayer, hamster);
                     }
                 }
@@ -573,7 +570,7 @@ public final class HamsterInteractionUtil {
 
     // --- Shoulder Mounting ---
     public static InteractionResult handleShoulderMount(HamsterEntity hamster, Player player, ItemStack stack, InteractionHand hand) {
-        if (ConfigDataCache.isLureItem(stack)) {
+        if (HamsterLureUtil.isShoulderMountItem(stack)) {
             if (!hamster.level().isClientSide()) {
                 executeShoulderMount(hamster, player, stack);
             }
@@ -583,26 +580,25 @@ public final class HamsterInteractionUtil {
     }
 
     // --- Aggression Toggle ---
-    public static InteractionResult handleAggressionToggle(HamsterEntity hamster, Player player, ItemStack stack, InteractionHand hand) {
-        if (player.isShiftKeyDown()) {
-            boolean isAggressionItem = ConfigDataCache.isPacifistItem(stack)
-                    || ConfigDataCache.isStandardAggressionItem(stack)
-                    || ConfigDataCache.isMenaceItem(stack);
+    public static InteractionResult handleAggressionToggle(
+            HamsterEntity hamster, Player player, ItemStack stack, InteractionHand hand) {
+        boolean isPacifistItem = ConfigDataCache.isPacifistItem(stack);
+        boolean isStandardItem = ConfigDataCache.isStandardAggressionItem(stack);
+        boolean isMenaceItem = ConfigDataCache.isMenaceItem(stack);
+        if (!HamsterInteractionGestureUtil.isAggressionToggleGesture(
+                player.isShiftKeyDown(), isPacifistItem, isStandardItem, isMenaceItem)) {
+            return InteractionResult.PASS;
+        }
 
-            if (isAggressionItem) {
-                int toggleResult = HamsterDietUtil.tryAggressionToggle(hamster, player, stack);
-
-                if (toggleResult == 1) {
-                    if (!hamster.level().isClientSide()) {
-                        if (!player.getAbilities().instabuild) {
-                            stack.shrink(1);
-                        }
-                    }
-                    return InteractionResult.SUCCESS;
-                }
-
-                // If toggleResult == 0, hamster already in that state so fall through to opening inventory
+        HamsterDietUtil.AggressionToggleResult toggleResult =
+                HamsterDietUtil.tryAggressionToggle(hamster, player, stack);
+        if (toggleResult.isAccepted()) {
+            if (!hamster.level().isClientSide()
+                    && toggleResult.consumesItem()
+                    && !player.getAbilities().instabuild) {
+                stack.shrink(1);
             }
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
@@ -777,6 +773,17 @@ public final class HamsterInteractionUtil {
      * Accessible by both right-click interactions and force-mount keybinds.
      */
     public static void executeShoulderMount(HamsterEntity hamster, Player player, ItemStack stack) {
+        executeShoulderMount(hamster, player, stack, ShoulderMountSoundTiming.DELAYED);
+    }
+
+    /**
+     * Executes shoulder mounting with sound timing appropriate to the initiating interaction.
+     */
+    public static void executeShoulderMount(
+            HamsterEntity hamster,
+            Player player,
+            ItemStack stack,
+            ShoulderMountSoundTiming soundTiming) {
         PlayerEntityAccessor playerAccessor = (PlayerEntityAccessor) player;
 
         // --- Mount Priority Logic ---
@@ -823,7 +830,9 @@ public final class HamsterInteractionUtil {
                     hamster.level().playSound(player, player.blockPosition(), mountSound, SoundSource.PLAYERS, 1.0f, pitch);
 
                     // Calculate delay based on destination
-                    int soundDelay = (availableSlot == ShoulderLocation.RIGHT_SHOULDER) ? 23 : 39;
+                    int soundDelay = soundTiming == ShoulderMountSoundTiming.IMMEDIATE
+                            ? 0
+                            : (availableSlot == ShoulderLocation.RIGHT_SHOULDER ? 23 : 39);
 
                     // Send packet to mounting player to handle their own sound timing dynamically
                     NetworkManager.sendToPlayer(serverPlayer, new PlayShoulderMountSoundPayload(mountSound.location(), pitch, soundDelay));
@@ -834,7 +843,7 @@ public final class HamsterInteractionUtil {
             }
 
             // --- Item-Specific Feedback ---
-            if (ConfigDataCache.isLureItem(stack)) {
+            if (HamsterLureUtil.isShoulderMountItem(stack)) {
                 SoundEvent mountLureSound = ModSounds.getDynamicItemSound(stack);
                 float volume = ModSounds.getDynamicSoundVolume(mountLureSound);
                 hamster.level().playSound(null, hamsterPosForMountSound, mountLureSound, SoundSource.PLAYERS, volume, 1.0f);
@@ -855,6 +864,22 @@ public final class HamsterInteractionUtil {
         } else {
             player.sendOverlayMessage(Component.translatable("message.adorablehamsterpets.shoulder_occupied"));
         }
+    }
+
+    /**
+     * Universal gate to determine if a hamster is eligible for petting.
+     */
+    public static boolean canBePetted(HamsterEntity hamster) {
+        return hamster.isAlive()
+                && !hamster.isNoAi()
+                && !hamster.isShoulderPet()
+                && !hamster.isKnockedOut()
+                && !hamster.isSleeping()
+                && !hamster.isSulking()
+                && !hamster.isFrozenMovement()
+                && !hamster.isCelebratingBaby()
+                && !hamster.isCelebratingDiamond()
+                && !hamster.hasRedstoneFever();
     }
 
     /**
@@ -880,5 +905,10 @@ public final class HamsterInteractionUtil {
         return (selectedPool == 1)
                 ? ConfigDataCache.getRandomCustomLootItem(hamster.getRandom())
                 : ConfigDataCache.getRandomDefaultLootItem(hamster.getRandom());
+    }
+
+    public enum ShoulderMountSoundTiming {
+        DELAYED,
+        IMMEDIATE
     }
 }

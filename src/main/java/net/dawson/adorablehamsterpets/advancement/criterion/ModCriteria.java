@@ -3,7 +3,7 @@ package net.dawson.adorablehamsterpets.advancement.criterion;
 import net.dawson.adorablehamsterpets.registry.DeferredRegister;
 import net.dawson.adorablehamsterpets.registry.RegistrySupplier;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
-import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 
@@ -37,6 +37,13 @@ public class ModCriteria {
             CRITERIA.register("hide_and_seek_found", HideAndSeekFoundCriterion::new);
     public static final RegistrySupplier<WitnessGlowingSunflowerCriterion> WITNESS_GLOWING_SUNFLOWER = CRITERIA.register("witness_glowing_sunflower", WitnessGlowingSunflowerCriterion::new);
     public static final RegistrySupplier<MaxShoulderHamstersCriterion> MAX_SHOULDER_HAMSTERS = CRITERIA.register("max_shoulder_hamsters", MaxShoulderHamstersCriterion::new);
+
+    public static final RegistrySupplier<RedstoneFeverCriterion> REDSTONE_FEVER_DISCOVERED =
+            CRITERIA.register("redstone_fever_discovered", RedstoneFeverCriterion::new);
+    public static final RegistrySupplier<RedstoneFeverCriterion> SUNSHINE_CURING =
+            CRITERIA.register("sunshine_curing", RedstoneFeverCriterion::new);
+    public static final RegistrySupplier<AcornMusicDiscCriterion> ACORN_MUSIC_DISC =
+            CRITERIA.register("acorn_music_disc", AcornMusicDiscCriterion::new);
 
     // --- 3. Main Registration Call ---
     public static void register() {

@@ -175,8 +175,7 @@ public class AhpWorldGenConfig extends Config {
     public ConfigGroup icyEnvironment = new ConfigGroup("icyEnvironment", true);
     @Translatable.Name("Included Biomes")
     public List<String> icyBiomes = new ArrayList<>(List.of(
-            "terralith:glacial_chasm", "terralith:mirage_isles", "terralith:moonlight_valley", "biomesoplenty:enchanted_garden",
-            "biomeswevegone:eroded_borealis"
+            "terralith:glacial_chasm", "terralith:mirage_isles", "terralith:moonlight_valley", "biomesoplenty:enchanted_garden"
     ));
     @Translatable.Name("Included Tags")
     public List<String> icyTags = new ArrayList<>(List.of("adorablehamsterpets:is_icy"));
@@ -198,7 +197,7 @@ public class AhpWorldGenConfig extends Config {
             "biomesoplenty:mystic_grove",
             "biomeswevegone:pumpkin_valley", "biomeswevegone:weeping_witch_forest", "biomeswevegone:jacaranda_jungle",
             "biomeswevegone:bayou", "biomeswevegone:cypress_swamplands", "biomeswevegone:cypress_wetlands",
-            "biomeswevegone:black_forest", "biomeswevegone:ebony_woodss", "biomeswevegone:overgrowth_woodlands"
+            "biomeswevegone:black_forest", "biomeswevegone:ebony_woods", "biomeswevegone:forgotten_forest"
     ));
     @Translatable.Name("Included Tags")
     public List<String> magicalTags = new ArrayList<>(List.of("adorablehamsterpets:is_magical", "adorablehamsterpets:is_mushroom", "terralith:mystical"));
@@ -218,7 +217,7 @@ public class AhpWorldGenConfig extends Config {
     @Translatable.Name("Included Biomes")
     public List<String> cherryBiomes = new ArrayList<>(List.of(
             "minecraft:cherry_grove",
-            "biomeswevegone:sakura_grove", "biomeswevegone:windswept_desert"
+            "biomeswevegone:sakura_grove"
     ));
     @Translatable.Name("Included Tags")
     public List<String> cherryTags = new ArrayList<>();
@@ -238,7 +237,8 @@ public class AhpWorldGenConfig extends Config {
     @Translatable.Name("Included Biomes")
     public List<String> snowyBiomes = new ArrayList<>(List.of(
             "terralith:snowy_maple_forest", "terralith:wintry_forest", "terralith:alpine_grove", "terralith:siberian_grove",
-            "biomeswevegone:frosted_coniferous_forest", "biomeswevegone:frosted_taiga", "biomeswevegone:howling_peaks"
+            "biomeswevegone:frosted_coniferous_forest", "biomeswevegone:frosted_taiga", "biomeswevegone:howling_peaks",
+            "biomeswevegone:eroded_borealis"
     ));
     @Translatable.Name("Included Tags")
     public List<String> snowyTags = new ArrayList<>(List.of("adorablehamsterpets:is_cold", "adorablehamsterpets:is_snowy"));
@@ -320,7 +320,7 @@ public class AhpWorldGenConfig extends Config {
     public List<String> sandyBiomes = new ArrayList<>(List.of(
             "minecraft:old_growth_birch_forest", "minecraft:birch_forest", "terralith:ancient_sands",
             "terralith:sandstone_valley", "biomesoplenty:wasteland",
-            "biomeswevegone:mojave_desert", "biomeswevegone:aspen_boreal", "biomeswevegone:dacite_shore"
+            "biomeswevegone:mojave_desert", "biomeswevegone:dacite_shore", "biomeswevegone:windswept_desert"
     ));
     @Translatable.Name("Included Tags")
     public List<String> sandyTags = new ArrayList<>(List.of("adorablehamsterpets:is_sandy"));
@@ -340,9 +340,9 @@ public class AhpWorldGenConfig extends Config {
     @Translatable.Name("Included Biomes")
     public List<String> forestBiomes = new ArrayList<>(List.of(
             "terralith:cloud_forest", "biomesoplenty:redwood_forest", "biomesoplenty:fungi_forest", "minecraft:taiga",
-            "biomeswevegone:overgrowth_woodlands", "biomeswevegone:forgotten_forest", "biomeswevegone:ironwood_gour",
-            "biomeswevegone:tropical_rainforest", "biomeswevegone:fragment_jungle", "biomeswevegone:coniferous_forest",
-            "biomeswevegone:canadian_shield"
+            "biomeswevegone:overgrowth_woodlands", "biomeswevegone:ironwood_gour", "biomeswevegone:tropical_rainforest",
+            "biomeswevegone:fragment_jungle", "biomeswevegone:coniferous_forest", "biomeswevegone:canadian_shield",
+            "biomeswevegone:aspen_boreal"
     ));
     @Translatable.Name("Included Tags")
     public List<String> forestTags = new ArrayList<>(List.of("adorablehamsterpets:is_forest", "adorablehamsterpets:is_dense_vegetation"));
@@ -388,6 +388,7 @@ public class AhpWorldGenConfig extends Config {
     @Translatable.Desc("Format 'VARIANT_TYPE:WEIGHT'. The total weight must equal 100, so I hope you graduated third grade. Available groupings of hamster types: WHITE, BLUE, SKY, LAVENDER, CHERRY, LIGHT_GRAY, DARK_GRAY, CREAM, BLACK, CHOCOLATE, RUST, ORANGE.")
     public List<String> plainsWeights = new ArrayList<>(List.of("ORANGE:100"));
 
+    // --- Wild Fur Overlay Properties ---
     @Translatable.Name("Wild Fur Overlay Settings")
     @Translatable.Desc("Here's where you can fulfil your urges for genetic alchemy. Note: these filtering settings only apply to hamsters that spawn in the wild, to keep things looking 'natural.' When breeding hamsters together, YOU are the filter.")
     public ConfigGroup wildFurOverlays = new ConfigGroup("wildFurOverlays", true);
@@ -409,10 +410,36 @@ public class AhpWorldGenConfig extends Config {
     public List<String> restrictedBaseZones = new ArrayList<>(List.of("BLUE", "LAVENDER"));
 
     @ConfigGroup.Pop
-    @ConfigGroup.Pop
     @Translatable.Name("Clashing Overlay Colors")
     @Translatable.Desc("A list of wild overlays that look unnatural when combined with the 'Clashing Base Colors'. By default, this prevents Cream and Dark Gray wild overlays on Blue and Lavender hamsters.")
     public List<String> clashingOverlayZones = new ArrayList<>(List.of("CREAM", "DARK_GRAY"));
+
+    // --- Redstone Fever Properties ---
+    @Translatable.Name("Redstone Fever Properties")
+    @Translatable.Desc("Control where wild hamsters can naturally spawn with Redstone Fever and how often it happens. The global 'Enable Redstone Fever' toggle in Main has final authority. If it's disabled there, these settings won't do anything.")
+    public ConfigGroup redstoneFeverSpawning = new ConfigGroup("redstoneFeverSpawning", true);
+
+    @Translatable.Name("Enable Infected Spawns")
+    @Translatable.Desc("Allows newly spawned wild hamsters underground to have a chance of starting with Redstone Fever. Hamsters created with spawn eggs are excluded so you don't jump scare yourself.")
+    public boolean enableNaturalRedstoneFeverSpawning = true;
+
+    @Translatable.Name("Infection Chance")
+    @Translatable.Desc("Percentage chance for an otherwise eligible wild cave hamster to spawn fevered. Default: 50%; range: 0–100%.")
+    public ValidatedInt redstoneFeverChance = new ValidatedInt(50, 100, 0);
+
+    @Translatable.Name("Danger Zone Cutoff")
+    @Translatable.Desc("Highest Y coordinate where hamsters can become infected upon spawning. They must also be above this level before sunlight can cure them. The default is Y 16 because it's the highest point where you might find Redstone ore.")
+    public ValidatedInt maximumRedstoneFeverSpawnY = new ValidatedInt(16, 512, -256);
+
+    @Translatable.Name("Require Cave Biome Tags")
+    @Translatable.Desc("When enabled, hamsters can only become infected upon spawning if they spawn in biomes that are included in this mod’s '#adorablehamsterpets:is_cave' tag. The other height, darkness, dimension and natural-spawn checks still apply.")
+    public boolean requireRedstoneFeverCaveBiomeTags = false;
+
+    @ConfigGroup.Pop
+    @ConfigGroup.Pop
+    @Translatable.Name("Allowed Dimensions")
+    @Translatable.Desc("Dimension IDs or #dimension tags allowed to produce natural Redstone Fever cases. Just the overworld by default.")
+    public List<String> allowedRedstoneFeverDimensions = new ArrayList<>(List.of("minecraft:overworld"));
 
     // --- Cheek Pouch & World Loot Settings ---
     @Translatable.Name("Cheek Pouch & World Loot Settings")
@@ -502,6 +529,10 @@ public class AhpWorldGenConfig extends Config {
     @Translatable.Name("Advanced Template Chance")
     @Translatable.Desc("Chance (0.0 to 1.0) to find Diamond and Netherite upgrade templates in Legendary chests (Ancient Cities, Ominous Vaults, etc).")
     public ValidatedFloat advancedSmithingTemplateLootChance = new ValidatedFloat(0.1f, 1.0f, 0.0f);
+
+    @Translatable.Name("Acorn Ring Loot Chance")
+    @Translatable.Desc("Chance to find an Acorn Ring in uncommon loot chests.")
+    public ValidatedFloat acornRingLootChance = new ValidatedFloat(0.05f, 1.0f, 0.0f);
 
     @Translatable.Name("Accessory Loot Chance")
     @Translatable.Desc("Chance (0.0 to 1.0) to find accessories in rare chests. Default is low.")
@@ -615,7 +646,7 @@ public class AhpWorldGenConfig extends Config {
 
     @Translatable.Name("Vanilla Biome Tags")
     @Translatable.Desc("Biome tags for bean growth. Empty by default—choose wisely. Format: 'mod_id:tag_name', for example: 'minecraft:is_jungle'.")
-    public List<String> greenBeanBushTags = new ArrayList<>(List.of("mod_id:biome_name"));
+    public List<String> greenBeanBushTags = new ArrayList<>();
 
     @Translatable.Name("Convention Biome Tags")
     @Translatable.Desc("Convention tags for mod-friendly bean spam. Format: 'namespace:tag_name', for example: 'adorablehamsterpets:is_wet', which points to the 'c:is_wet' convention tag.")

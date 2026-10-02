@@ -92,6 +92,12 @@ public final class HamsterLifecycleUtil {
 
     public static void initializeSpawn(
             HamsterEntity hamster, ServerLevelAccessor world, EntitySpawnReason spawnReason) {
+        initializeSpawn(hamster, world, spawnReason, false);
+    }
+
+    public static void initializeSpawn(HamsterEntity hamster, ServerLevelAccessor world,
+            EntitySpawnReason spawnReason, boolean supplementalCaveSpawn) {
+        boolean caveEnvironment = HamsterGeneticsUtil.isCaveEnvironment(world, hamster.blockPosition(), supplementalCaveSpawn);
         AdorableHamsterPets.LOGGER.debug(
                 "[AHP Spawn Debug] HamsterEntity.initialize called. SpawnReason: {}", spawnReason);
 
@@ -102,7 +108,7 @@ public final class HamsterLifecycleUtil {
 
         HamsterGenome wildGenome =
                 HamsterGeneticsUtil.generateWildGenome(
-                        world, hamster.blockPosition(), hamster.getRandom());
+                        world, hamster.blockPosition(), hamster.getRandom(), caveEnvironment);
         hamster.setGenome(wildGenome);
 
         if (!hamster.isTame()) {
@@ -117,7 +123,10 @@ public final class HamsterLifecycleUtil {
             hamster.totalAgeTicks = 24000L;
         }
 
-        HamsterInventoryUtil.generateWildLoot(hamster, hamster.getRandom());
+        HamsterInventoryUtil.generateWildLoot(hamster, hamster.getRandom(), caveEnvironment);
+        if (world instanceof ServerLevel serverWorld) {
+            RedstoneFeverUtil.tryApplyNaturalFever(hamster, serverWorld, spawnReason);
+        }
     }
 
     /* ──────────────────────────────────────────────────────────────────────────────

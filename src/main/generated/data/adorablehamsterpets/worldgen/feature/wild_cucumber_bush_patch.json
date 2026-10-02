@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "id": "adorablehamsterpets:wild_cucumber_bush",
+    "properties": {
+      "seeded": "true"
+    }
+  }
+}

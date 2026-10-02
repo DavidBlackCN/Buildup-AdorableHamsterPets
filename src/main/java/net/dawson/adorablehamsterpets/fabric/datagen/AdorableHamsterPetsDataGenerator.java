@@ -21,6 +21,8 @@ public class AdorableHamsterPetsDataGenerator implements DataGeneratorEntrypoint
 		pack.addProvider(ModRecipeProvider::new);
 		pack.addProvider(ModWorldGenerator::new);
 		pack.addProvider(ModItemTagProvider::new);
+		pack.addProvider(ModBlockTagProvider::new);
+		pack.addProvider(ModResourceValidationProvider::new);
 	}
 
 	private static class ModWorldGenerator extends FabricDynamicRegistryProvider {
@@ -30,7 +32,7 @@ public class AdorableHamsterPetsDataGenerator implements DataGeneratorEntrypoint
 
 		@Override
 		protected void configure(HolderLookup.Provider registries, Entries entries) {
-			entries.addAll(registries.lookupOrThrow(Registries.CONFIGURED_FEATURE));
+			entries.addAll(registries.lookupOrThrow(Registries.FEATURE));
 			entries.addAll(registries.lookupOrThrow(Registries.PLACED_FEATURE));
 		}
 
@@ -42,7 +44,7 @@ public class AdorableHamsterPetsDataGenerator implements DataGeneratorEntrypoint
 
 	@Override
 	public void buildRegistry(RegistrySetBuilder registryBuilder) {
-		registryBuilder.add(Registries.CONFIGURED_FEATURE, ModConfiguredFeatures::bootstrap);
+		registryBuilder.add(Registries.FEATURE, ModConfiguredFeatures::bootstrap);
 		registryBuilder.add(Registries.PLACED_FEATURE, ModPlacedFeatures::bootstrap);
 	}
 }

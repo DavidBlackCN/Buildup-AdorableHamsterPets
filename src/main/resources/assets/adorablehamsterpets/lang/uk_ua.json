@@ -115,7 +115,7 @@
   "book.adorablehamsterpets.entry.sunflower": "Соняшник",
   "book.adorablehamsterpets.entry.sunflower.page1.image_title": "Нові соняшники",
   "book.adorablehamsterpets.entry.taming": "Приручення",
-  "book.adorablehamsterpets.entry.world_loot.page2.body": "$(br)У пошуках $(l:advanced_rodentry/tree_heist_and_armor#diamond_perk)<dark_green><b>діамантової броні</> або ж $(l:advanced_rodentry/tree_heist_and_armor#upgrades)<dark_green><b>покращень</>? Тоді копати немає сенсу. Усе це, і навіть більше, можна знайти в меню таких чудових закладів, як-от:$(br2)• фортеці та бастіони$(br)• міста Енду$(br)• цитаделі$(br)• палаци випробувань$(br2)Якщо ввімкнено появу $(l:advanced_rodentry/tree_heist_and_armor#perks)<dark_green><b>незеритової броні</> серед скарбів у конфігурації, то її теж можна там знайти.",
+  "book.adorablehamsterpets.entry.world_loot.page2.body": "  \nУ пошуках [#](00AA00)[**діамантової броні**](entry://advanced_rodentry/tree_heist_and_armor@diamond_perk)[#]() або ж [#](00AA00)[**покращень**](entry://advanced_rodentry/tree_heist_and_armor@upgrades)[#]()? Тоді копати немає сенсу. Усе це, і навіть більше, можна знайти в меню таких чудових закладів, як-от:\n\n• фортеці та бастіони  \n• міста Енду  \n• цитаделі  \n• палаци випробувань\n\nЯкщо ввімкнено появу [#](00AA00)[**незеритової броні**](entry://advanced_rodentry/tree_heist_and_armor@perks)[#]() серед скарбів у конфігурації, то її теж можна там знайти.",
   "config.adorablehamsterpets.enum.dismount_press_type.double_tap": "Подвійне натискання",
   "config.adorablehamsterpets.enum.dismount_trigger_type.sneak_key": "Клавіша для присідання",
   "config.adorablehamsterpets.enum.forced_shoulder_state.always_lay_down": "Лежати",

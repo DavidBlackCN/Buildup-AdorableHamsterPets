@@ -16,7 +16,6 @@ import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedEnum;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedFloat;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
-import net.dawson.adorablehamsterpets.client.announcements.AnnouncementManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -33,46 +32,6 @@ public class AhpUiConfig extends Config {
     public AhpUiConfig() {
         super(Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "ui"));
 
-        // --- Two-Way Binding for Announcement Icon Toggles ---
-        // This block ensures the master "Enable Announcements" toggle stays synchronized
-        // with the individual "Enable HUD Icon" and "Enable GUI Widget Icon" toggles.
-
-        // --- 1. Initial State Synchronization ---
-        // On config load, set the master toggle's state based on the children.
-        // If either the HUD icon OR the widget icon is enabled, the master toggle should show "ON".
-        enableNotificationIcons.setAndUpdate(enableHudIcon.get() || enableWidgetIcon.get());
-
-        // --- 2. Master -> Children Update Listener ---
-        // When the master "Enable Announcements" toggle is changed by the user in the GUI...
-        enableNotificationIcons.listenToEntry(ignored -> {
-            // Re-entrancy guard: Prevents an infinite loop where listeners trigger each other.
-            if (updatingAnnouncementToggles) return;
-            updatingAnnouncementToggles = true;
-            try {
-                boolean masterValue = enableNotificationIcons.get();
-                // Push the master state down to both individual toggles.
-                enableHudIcon.setAndUpdate(masterValue);
-                enableWidgetIcon.setAndUpdate(masterValue);
-            } finally {
-                updatingAnnouncementToggles = false;
-            }
-        });
-
-        // --- 3. Children -> Master Update Listener ---
-        // A single listener to handle changes from either of the individual toggles.
-        var childListener = (java.util.function.Consumer<?>) ignored -> {
-            if (updatingAnnouncementToggles) return;
-            // Recalculate what the master toggle's state *should* be.
-            boolean newMasterState = enableHudIcon.get() || enableWidgetIcon.get();
-            // Only update the master if its current state is out of sync.
-            if (enableNotificationIcons.get() != newMasterState) {
-                enableNotificationIcons.setAndUpdate(newMasterState);
-            }
-        };
-
-        // Attach the listener to both individual toggles.
-        enableHudIcon.listenToEntry(e -> childListener.accept(null));
-        enableWidgetIcon.listenToEntry(e -> childListener.accept(null));
     }
 
     @Override
@@ -85,29 +44,6 @@ public class AhpUiConfig extends Config {
     @Translatable.Name("UI & Quality of Life")
     @Translatable.Desc("Here's where you can tweak the knobs and dials for anything that pops up on your screen.")
     public ConfigGroup uiPreferences = new ConfigGroup("uiPreferences", true);
-
-    @Translatable.Name("Guidebook Settings")
-    @Translatable.Desc("Settings related to the 'Hamster Tips' guide book and how aggressively I nag you about it.")
-    public ConfigGroup guidebookSettings = new ConfigGroup("guidebookSettings", true);
-
-    @Translatable.Name("Auto Delivery")
-    @Translatable.Desc("Hand-delivers the sacred texts on first login.")
-    public boolean enableAutoGuidebookDelivery = true;
-
-    @Translatable.Name("Auto Delivery Fallback")
-    @Translatable.Desc("If Auto Delivery is disabled (like in most modpacks), give the guidebook the first time the player actually spots a wild hamster from 10 blocks away. This will only trigger once, and only if the player has never received the guidebook before.")
-    public boolean enableAutoGuidebookDeliveryFallback = true;
-
-    @Translatable.Name("Seen Warning Players")
-    @Translatable.Desc("A list of usernames for players who have already seen the missing guidebook warning. Ensures that everyone sees this, but only once unless you delete your name from this list.")
-    @NonSync
-    public List<String> playersWhoHaveSeenGuidebookWarning = new ArrayList<>();
-
-    @NonSync
-    @ConfigGroup.Pop
-    @Translatable.Name("Warning Timer")
-    @Translatable.Desc("How long (in ticks) I wait before realizing you're book-less and panicking. 3600 = 3 minutes.")
-    public ValidatedInt guidebookWarningTimer = new ValidatedInt(3600, 6000, 100);
 
     @Translatable.Name("Jade Overlay Settings")
     @Translatable.Desc("Fine-tune the voyeuristic amount of genetic data you see when staring at a hamster. Also includes toggles for Jade's default info. Note that these toggles do not affect any entities except hamsters.")
@@ -172,6 +108,16 @@ public class AhpUiConfig extends Config {
     @Translatable.Name("Show Aggression State")
     @Translatable.Desc("Display whether the hamster is currently in Pacifist, Menace, or just Standard aggression mode.")
     public boolean showJadeAggressionState = true;
+
+    @NonSync
+    @Translatable.Name("Show Redstone Fever Recovery")
+    @Translatable.Desc("Show Severe, Recovering, or Nearly Cured while looking at a fevered hamster.")
+    public boolean showJadeRedstoneFeverRecovery = false;
+
+    @NonSync
+    @Translatable.Name("Show Flute Training")
+    @Translatable.Desc("Show whether a hamster is Untrained, Learning, Responsive, or Attuned to the Acorn Flute. The more in sync, the faster the hamster will respond when you use the flute to call it to your shoulder.")
+    public boolean showJadeFluteTraining = false;
 
     @NonSync
     @ConfigGroup.Pop
@@ -243,181 +189,6 @@ public class AhpUiConfig extends Config {
     @Translatable.Name("Jade Hamster Debug Info")
     @Translatable.Desc("More stats than anyone asked for. Defaults to off— mercifully.")
     public boolean enableJadeHamsterDebugInfo = false;
-
-    // --- Announcements & Update Notes ---
-    @Translatable.Name("Announcements & Update Notes")
-    @Translatable.Desc("Tweak the little bell icon that appears when I have something important to tell you. Or turn if off if you hate fun. Aside from the 'Disable Announcements (Server)' setting, the rest of the notification settings in this group are client-side (meaning they only affect your personal computer).")
-    public ConfigGroup announcements = new ConfigGroup("announcements", true);
-
-    @NonSync
-    @Translatable.Name("Enable Announcements (Client)")
-    @Translatable.Desc("Your personal switch for all announcement notifications. Turning this off is the same as clicking 'Disable All' in the announcement screen. Announcements can still be viewed in the §f§lHamster Tips§r guide book.")
-    public ValidatedBoolean enableNotificationIcons = new ValidatedBoolean(true); // plain boolean; with special functionality wired it up in the constructor
-
-    @Translatable.Name("Disable Announcements (Server)")
-    @Translatable.Desc("If true, completely disables the announcement bell icon for all players on the server, overriding their client settings, including 'Enable Announcements (Client).'")
-    public boolean serverDisableAnnouncements = false;
-
-    // Re-entrancy guard so the listeners don’t bounce events back and forth forever.
-    private boolean updatingAnnouncementToggles = false;
-
-    @NonSync
-    @Translatable.Name("Mark All as Read")
-    public ConfigAction markAllAsRead = new ConfigAction.Builder()
-            .title(Component.translatable("config.adorablehamsterpets.main.announcements.markAllAsRead"))
-            .desc(Component.translatable("config.adorablehamsterpets.main.announcements.markAllAsRead.desc"))
-            .decoration(TextureIds.INSTANCE.getADD())
-            .build(() -> {
-                // Custom runnable 'pressAction'
-                AnnouncementManager.INSTANCE.markAllAsRead();
-                if (Minecraft.getInstance().player != null) {
-                    Minecraft.getInstance().player.sendSystemMessage(
-                            Component.translatable("message.adorablehamsterpets.announcements_marked_read").withStyle(ChatFormatting.WHITE));
-                }
-            });
-
-    @NonSync
-    @Translatable.Name("Announcement History")
-    public ConfigAction resetAllAnnouncementDismissals = new ConfigAction.Builder()
-            .title(Component.translatable("config.adorablehamsterpets.main.announcements.resetAllAnnouncementDismissals"))
-            .desc(Component.translatable("config.adorablehamsterpets.main.announcements.resetAllAnnouncementDismissals.desc"))
-            .decoration(TextureIds.INSTANCE.getRESTORE())
-            .build(() -> {
-                // Custom runnable 'pressAction'
-                AnnouncementManager.INSTANCE.resetClientState();
-                if (Minecraft.getInstance().player != null) {
-                    Minecraft.getInstance().player.sendSystemMessage(
-                            Component.translatable("message.adorablehamsterpets.announcements_reset").withStyle(ChatFormatting.WHITE));
-                }
-            });
-
-    @NonSync
-    @Translatable.Name("Snooze Timer (Days)")
-    @Translatable.Desc("For when you see the update notification and think, 'That's a problem for future me.' Future you will be so proud. This is where you select many days to hide the 'Update Available' notification when you click 'Remind Me Later'.")
-    public ValidatedInt snoozeUpdateReminderDays = new ValidatedInt(5, 14, 1);
-
-    @NonSync
-    @Translatable.Name("HUD Icon Settings")
-    @Translatable.Desc("Options for the little bell with hamster ears that just hangs out in the corner of your screen when notifications are pending.")
-    public ConfigGroup hudIconSettings = new ConfigGroup("hudIconSettings", true);
-
-    @NonSync
-    @Translatable.Name("Enable HUD Icon")
-    @Translatable.Desc("Decide if the bell haunts you full-time on the HUD or only ambushes you when you're trying to organize your inventory. If disabled, you will only see notifications when you open an inventory.")
-    public ValidatedBoolean enableHudIcon = new ValidatedBoolean(true);
-
-    private final ValidatedField<Boolean> isHudIconEnabled = enableHudIcon.map(b -> b, b -> b);
-
-    @NonSync
-    @Translatable.Name("HUD Icon Position Preset")
-    @Translatable.Desc("Banish the bell to a corner of your choosing. It's your screen. Establish dominance.")
-    public ValidatedCondition<IconPositionPreset> hudIconPositionPreset =
-            new ValidatedEnum<>(IconPositionPreset.TOP_LEFT)
-                    .toCondition(
-                            isHudIconEnabled,
-                            Component.translatable("config.adorablehamsterpets.condition.hud_icon_enabled"),
-                            () -> IconPositionPreset.TOP_LEFT
-                    );
-
-    @NonSync
-    @Translatable.Name("HUD Icon Offset X")
-    @Translatable.Desc("Shove the icon horizontally. For when 'top-left' isn't specific enough for your discerning taste.")
-    public ValidatedCondition<Integer> hudIconOffsetX =
-            new ValidatedInt(10, 500, -500)
-                    .toCondition(
-                            isHudIconEnabled,
-                            Component.translatable("config.adorablehamsterpets.condition.hud_icon_enabled"),
-                            () -> 10
-                    );
-
-    @NonSync
-    @Translatable.Name("HUD Icon Offset Y")
-    @Translatable.Desc("Adjust the vertical placement. Does it block your view? Is it not blocking your view enough? The power is yours.")
-    public ValidatedCondition<Integer> hudIconOffsetY =
-            new ValidatedInt(10, 500, -500)
-                    .toCondition(
-                            isHudIconEnabled,
-                            Component.translatable("config.adorablehamsterpets.condition.hud_icon_enabled"),
-                            () -> 10
-                    );
-
-    @NonSync
-    @ConfigGroup.Pop
-    @Translatable.Name("HUD Icon Scale")
-    @Translatable.Desc("Make it bigger. Make it smaller. Make it an affront to good taste. I'm not your art director.")
-    public ValidatedCondition<Float> hudIconScale =
-            new ValidatedFloat(1.0f, 3.0f, 0.5f)
-                    .toCondition(
-                            isHudIconEnabled,
-                            Component.translatable("config.adorablehamsterpets.condition.hud_icon_enabled"),
-                            () -> 1.0f
-                    );
-
-    @NonSync
-    @Translatable.Name("Widget Icon Settings")
-    @Translatable.Desc("Configure the bell with hamster ears that haunts the corners of your inventory screens.")
-    public ConfigGroup widgetIconSettings = new ConfigGroup("widgetIconSettings", true);
-
-    @NonSync
-    @Translatable.Name("Enable GUI Widget Icon")
-    @Translatable.Desc("Decide if the bell icon should ambush you while you're sorting your inventory. If disabled, it will only bother you on the main menu or the game HUD if you have those enabled. Your screen, your rules.")
-    public ValidatedBoolean enableWidgetIcon = new ValidatedBoolean(true);
-
-    private final ValidatedField<Boolean> isWidgetIconEnabled = enableWidgetIcon.map(b -> b, b -> b);
-
-    /**
-     * A Plain-Old-Java-Object (POJO) to encapsulate the X and Y offset settings
-     * for the announcement icon widget. This is wrapped by ValidatedAny to create
-     * a pop-up "mini-config" screen.
-     * <p>
-     * NOTE FOR FUTURE SELF:
-     * Without @Translation, each instance would look up separate, instance-specific
-     * lang keys (based on the field path), or fall back to the annotation text.
-     * <p>
-     * Adding @Translation with a shared prefix forces BOTH instances to use the same
-     * language keys:
-     *   adorablehamsterpets.main.widgetIconOffsets.offsetX(.desc)
-     *   adorablehamsterpets.main.widgetIconOffsets.offsetY(.desc)
-     * This keeps the lang file DRY and guarantees consistent labels/tooltips across
-     * all WidgetIconOffsets popups.
-     */
-    @Translation(prefix = "adorablehamsterpets.main.widgetIconOffsets")
-    public static class WidgetIconOffsets {
-        @NonSync
-        @Translatable.Name("Offset X")
-        @Translatable.Desc("Shove it sideways (in pixels). Increase the number to move it right, decrease to move left.")
-        public ValidatedInt offsetX = new ValidatedInt(0, 500, -500);
-
-        @NonSync
-        @Translatable.Name("Offset Y")
-        @Translatable.Desc("Shove it vertically (in pixels). Increase the number to move it down, decrease to move up.")
-        public ValidatedInt offsetY = new ValidatedInt(0, 500, -500);
-    }
-
-    @NonSync
-    @Translatable.Name("Survival Inventory")
-    @Translatable.Desc("Control the icon's placement for standard GUIs. Because nothing says 'immersion' like a perfectly aligned notification bell. Position is relative to the GUI's top-right corner.")
-    public ValidatedCondition<WidgetIconOffsets> survivalWidgetIconSettings =
-            new ValidatedAny<>(new WidgetIconOffsets())
-                    .toCondition(
-                            isWidgetIconEnabled,
-                            Component.translatable("config.adorablehamsterpets.condition.widget_icon_enabled"),
-                            WidgetIconOffsets::new
-                    );
-
-    @NonSync
-    @ConfigGroup.Pop
-    @ConfigGroup.Pop
-    @Translatable.Name("Creative Inventory")
-    @Translatable.Desc("Control the icon's placement for the creative mode GUI. Because nothing says 'immersion' like a perfectly aligned notification bell. Position is relative to the GUI's top-right corner.")
-    public ValidatedCondition<WidgetIconOffsets> creativeWidgetIconSettings =
-            new ValidatedAny<>(new WidgetIconOffsets())
-                    .toCondition(
-                            isWidgetIconEnabled,
-                            Component.translatable("config.adorablehamsterpets.condition.widget_icon_enabled"),
-                            WidgetIconOffsets::new
-                    );
-
 
     // --- Falling Leaf Settings ---
     @Translatable.Name("Falling Leaf Settings")

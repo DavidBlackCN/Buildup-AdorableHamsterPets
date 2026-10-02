@@ -1,0 +1,32 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:crops_food/cheese",
+  "name": "book.adorablehamsterpets.entry.cheese",
+  "category": "adorablehamsterpets:crops_food",
+  "icon": "adorablehamsterpets:cheese",
+  "x": 0,
+  "y": 0,
+  "sort_number": 5,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.cheese",
+      "text": "book.adorablehamsterpets.entry.cheese.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "id": "page_2",
+      "text": "book.adorablehamsterpets.entry.cheese.page2.body",
+      "title1": "",
+      "recipe_id_1": "adorablehamsterpets:cheese"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_3",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.cheese.page3.body"
+    }
+  ]
+}

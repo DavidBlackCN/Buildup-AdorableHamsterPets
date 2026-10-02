@@ -1,0 +1,7 @@
+{
+  "name": "book.adorablehamsterpets.category.crops_food",
+  "description": "book.adorablehamsterpets.category.crops_food.desc",
+  "icon": "adorablehamsterpets:sliced_cucumber",
+  "sort_number": 4,
+  "display_mode": "index"
+}

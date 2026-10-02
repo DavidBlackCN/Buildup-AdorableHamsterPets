@@ -69,7 +69,7 @@ public class HamsterMeleeAttackGoal extends MeleeAttackGoal {
     @Override
     public boolean canUse() {
         // Check the master sitting state
-        if (this.hamster.isOrderedToSit()) {
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)) {
             return false;
         }
         return super.canUse();

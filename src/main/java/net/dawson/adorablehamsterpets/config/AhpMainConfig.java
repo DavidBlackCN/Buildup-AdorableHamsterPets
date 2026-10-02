@@ -46,6 +46,10 @@ public class AhpMainConfig extends Config {
     @Translatable.Desc("Fundamental hamster hijinks— fiddle at your own risk.")
     public ConfigGroup core = new ConfigGroup("core", true);
 
+    @Translatable.Name("Enable Redstone Fever")
+    @Translatable.Desc("Controls whether Redstone Fever can appear. Turning this off also cures every infected hamster.")
+    public boolean enableRedstoneFever = true;
+
     @Translatable.Name("Enable Breeding")
     @Translatable.Desc("Whether hamsters are allowed to multiply. Turn this off if you fear someone on your server plans to create a rodent horde.")
     public boolean enableBreeding = true;
@@ -241,6 +245,23 @@ public class AhpMainConfig extends Config {
     @Translatable.Desc("Configure what foods turns your adorable pet into a pacifist, a standard follower, or a bloodthirsty menace.")
     public ConfigGroup aggressionSettings = new ConfigGroup("aggressionSettings", true);
 
+    @Translatable.Name("Acorn Ring Settings")
+    @Translatable.Desc("Configure who and what the Acorn Ring protects.")
+    public ConfigGroup acornRingSettings = new ConfigGroup("acornRingSettings", true);
+
+    @Translatable.Name("Only Protects Hamsters")
+    @Translatable.Desc("If true, Acorn Ring contracts only cover hamsters. If false, they cover all conventionally owned pets.")
+    public boolean acornRingOnlyProtectsHamsters = false;
+
+    @Translatable.Name("Prevents Harming Your Pets")
+    @Translatable.Desc("If true, wearing an Acorn Ring prevents your direct attacks from damaging pets you own.")
+    public boolean acornRingPreventsDamageToOwnPets = true;
+
+    @Translatable.Name("Prevents Harming Other Pets")
+    @Translatable.Desc("If true, wearing an Acorn Ring prevents your direct attacks from damaging pets owned by another ring wearer.")
+    public boolean acornRingPreventsDamageToOtherPets = false;
+
+    @ConfigGroup.Pop
     @Translatable.Name("Pacifist Break on Attack")
     @Translatable.Desc("If true, a Passive hamster will automatically revert to Neutral if it sees its owner attacking something.")
     public boolean pacifistBreakOnOwnerAttack = false;
@@ -261,6 +282,95 @@ public class AhpMainConfig extends Config {
     @Translatable.Name("Menace Targets")
     @Translatable.Desc("The hit list. What should the hamster hunt when in Menace mode? Add 'minecraft:cow' if you want a tiny slaughterhouse. Accepts Entity IDs or Tags. NOTE: The default '#adorablehamsterpets:monsters' tag is a custom tag that targets all hostile mobs.")
     public List<String> menaceTargetEntities = new ArrayList<>(List.of("#adorablehamsterpets:monsters", "#adorablehamsterpets:bosses", "minecraft:slime", "minecraft:magma_cube"));
+
+    // --- Redstone Fever ---
+    @Translatable.Name("Redstone Fever Properties")
+    @Translatable.Desc("Control how Redstone Fever behaves, from sunlight treatment to who infected hamsters attack and how often they burst with energy.")
+    public ConfigGroup redstoneFever = new ConfigGroup("redstoneFever", true);
+
+    @Translatable.Name("Enable Sunlight Curing")
+    @Translatable.Desc("Allows infected hamsters to recover by spending enough time in direct sunlight above the depths where Redstone Fever naturally appears.")
+    public boolean enableRedstoneFeverSunlightCuring = true;
+
+    @Translatable.Name("One-Minute Cure Debug Mode")
+    @Translatable.Desc("For testing only. Makes infected hamsters require 60 seconds of valid sunlight instead of the configured number of days.")
+    public ValidatedBoolean enableOneMinuteRedstoneFeverCureDebug = new ValidatedBoolean(false);
+
+    private final ValidatedField<Boolean> isOneMinuteCureDebugDisabled =
+            enableOneMinuteRedstoneFeverCureDebug.map(enabled -> !enabled, disabled -> !disabled);
+
+    @Translatable.Name("Required Curing Days")
+    @Translatable.Desc("Number of Minecraft days an infected hamster must spend in direct sunlight to be cured. Progress pauses underground, in the shade and at night.")
+    public ValidatedCondition<Integer> redstoneFeverSunlightCureDays =
+            new ValidatedInt(3, 30, 1)
+                    .toCondition(
+                            isOneMinuteCureDebugDisabled,
+                            Component.translatable("config.adorablehamsterpets.condition.one_minute_cure_debug_off"),
+                            () -> 3);
+
+    @Translatable.Name("Aggression Range")
+    @Translatable.Desc("Maximum range in blocks at which an infected hamster can acquire a target.")
+    public ValidatedInt redstoneFeverTargetingRange = new ValidatedInt(16, 64, 1);
+
+    @Translatable.Name("Enable Global Aggression")
+    @Translatable.Desc("Allows infected hamsters to attack nearly all types of nearby living entities. Accessible Survival and Adventure players remain first on the hit list.")
+    public boolean redstoneFeverAttackMostLivingMobs = true;
+
+    @Translatable.Name("Enable Energy Bursts")
+    @Translatable.Desc("Allows infected hamsters to occasionally race in tight circles. Perfectly normal medical behavior.")
+    public boolean enableRedstoneFeverEnergyBursts = true;
+
+    @Translatable.Name("Minimum Burst Interval")
+    @Translatable.Desc("Shortest possible wait (in seconds) before another energy burst begins.")
+    public ValidatedInt redstoneFeverMinBurstIntervalSeconds = new ValidatedInt(2, 300, 1);
+
+    @Translatable.Name("Maximum Burst Interval")
+    @Translatable.Desc("Longest possible wait (in seconds) before another energy burst begins.")
+    public ValidatedInt redstoneFeverMaxBurstIntervalSeconds = new ValidatedInt(5, 300, 1);
+
+    @Translatable.Name("Minimum Burst Duration")
+    @Translatable.Desc("Shortest possible duration of an energy burst (in seconds).")
+    public ValidatedInt redstoneFeverMinBurstDurationSeconds = new ValidatedInt(1, 30, 1);
+
+    @ConfigGroup.Pop
+    @Translatable.Name("Maximum Burst Duration")
+    @Translatable.Desc("Longest possible duration of an energy burst (in seconds).")
+    public ValidatedInt redstoneFeverMaxBurstDurationSeconds = new ValidatedInt(2, 30, 1);
+
+    // --- Acorn Flute ---
+    @Translatable.Name("Acorn Flute Properties")
+    @Translatable.Desc("Set how far the music carries, how much trouble it interrupts, and how quickly hamsters learn the recall signal.")
+    public ConfigGroup acornFlute = new ConfigGroup("acornFlute", true);
+
+    @Translatable.Name("Audio Range")
+    @Translatable.Desc("Maximum distance in blocks at which players can hear an Acorn Flute. This setting is purely related to audio and has nothing to do with the effects that it has. The volume of the audio is dynamically adjusted based off your distance from the source.")
+    public ValidatedInt acornFluteAudioRange = new ValidatedInt(70, 256, 16);
+
+    @Translatable.Name("Riff Layering Threshold")
+    @Translatable.Desc("Percentage of the current riff that must finish before another flute use layers a new riff over it. With the default of 80%, playing during a riff's first 80% cuts it short and starts a new one; playing during the final 20% layers the new riff on top while the first one finishes.")
+    public ValidatedInt acornFluteRiffLayeringThresholdPercent = new ValidatedInt(80, 100, 0);
+
+    @Translatable.Name("Effect Radius")
+    @Translatable.Desc("Radius in blocks where a flute riff distracts creepers and interrupts Redstone Fever attacks.")
+    public ValidatedInt acornFluteEffectRadius = new ValidatedInt(16, 64, 1);
+
+    @Translatable.Name("Summoning Radius")
+    @Translatable.Desc("Maximum distance in blocks for calling an owned hamster to an open shoulder or head slot. You can call them even if they are sitting or sleeping. Beyond this range they cannot hear you. Allegedly.")
+    public ValidatedInt acornFluteMountTargetingRadius = new ValidatedInt(8, 64, 1);
+
+    @Translatable.Name("Distracted Creepers")
+    @Translatable.Desc("Choose whether flute riffs calm every creeper, or only charged creepers. Is it OP? No. No, it's not. Don't even say that.")
+    public ValidatedEnum<AcornFluteCreeperMode> acornFluteCreeperMode =
+            new ValidatedEnum<>(AcornFluteCreeperMode.ALL);
+
+    @Translatable.Name("Mounts to Mastery")
+    @Translatable.Desc("Successful flute-assisted mounts needed for full attunement. Hamsters initially have to think about what you're asking for, so it at first, it takes ~3 seconds for them to respond. Keep training, and they will eventually respond within a single second.")
+    public ValidatedInt acornFluteMountsToMastery = new ValidatedInt(50, 1000, 1);
+
+    @ConfigGroup.Pop
+    @Translatable.Name("Anti-Spam Cooldown")
+    @Translatable.Desc("Minimum wait (in ticks) between flute uses. 20 ticks = 1 second. It's only one half of a second by default because I didn't want to punish your shaky aim if you intended to summon your hamster but you missed and played a normal riff instead. But if server members have decided the flute is actually a maraca, feel free to crank it up.")
+    public ValidatedInt acornFluteAntiSpamCooldownTicks = new ValidatedInt(10, 300, 0);
 
     // --- Breeding & Litter Size ---
     @Translatable.Name("Breeding & Litter Size")
@@ -1124,8 +1234,37 @@ public class AhpMainConfig extends Config {
     public List<String> inventoryHidingBlacklist = new ArrayList<>(List.of("minecraft:furnace", "minecraft:blast_furnace", "minecraft:smoker", "minecraft:dispenser", "minecraft:dropper", "minecraft:hopper", "minecraft:campfire", "minecraft:soul_campfire"));
 
     @Translatable.Name("Commissioned Features")
-    @Translatable.Desc("Specialized, unofficial mechanics that don't necessarily fit the theme of the mod, but were funded by various individuals in the community. Purposefully tucked away in the config to ensure most people don't notice them.")
+    @Translatable.Desc("Specialized, unofficial mechanics funded by supporters that don't necessarily fit the theme of the mod. Purposefully tucked away in the config to ensure most people don't notice them.")
     public ConfigGroup commissionedFeatures = new ConfigGroup("commissionedFeatures", true);
+
+    // --- Ultimate Nightmare Redstone Fever ---
+    @Translatable.Name("Surface Redstone Fever")
+    @Translatable.Desc("Optional surface Redstone Fever settings. The settings here are subordinate to the global Redstone Fever feature toggle.")
+    public ConfigGroup ultimateNightmareRedstoneFever = new ConfigGroup("ultimateNightmareRedstoneFever", true);
+
+    @Translatable.Name("Enable Surface Fever")
+    @Translatable.Desc("Allow healthy wild hamsters to randomly and instantly become infected with Redstone Fever when first approached by a Survival or Adventure player. The dice gets rolled once per hamster even if they are approached again later. So a hamster that doesn't turn on you after you approach can be trusted.")
+    public ValidatedBoolean enableSurfaceSurpriseRedstoneFever = new ValidatedBoolean(false);
+
+    private final ValidatedField<Boolean> isSurfaceSurpriseEnabled =
+            enableSurfaceSurpriseRedstoneFever.map(value -> value, value -> value);
+
+    @Translatable.Name("Infection Chance")
+    @Translatable.Desc("Percentage chance that an undecided hamster contracts Redstone Fever on first approach.")
+    public ValidatedCondition<Integer> surfaceSurpriseFeverChance = new ValidatedInt(25, 100, 0)
+            .toCondition(
+                    isSurfaceSurpriseEnabled,
+                    Component.translatable("config.adorablehamsterpets.condition.surface_surprise_enabled"),
+                    () -> 25);
+
+    @ConfigGroup.Pop
+    @Translatable.Name("Trigger Distance")
+    @Translatable.Desc("Distance in blocks at which the first eligible player causes the dice roll.")
+    public ValidatedCondition<Integer> surfaceSurpriseRevealDistance = new ValidatedInt(8, 40, 1)
+            .toCondition(
+                    isSurfaceSurpriseEnabled,
+                    Component.translatable("config.adorablehamsterpets.condition.surface_surprise_enabled"),
+                    () -> 8);
 
     @Translatable.Name("Hamster Riding Settings")
     @Translatable.Desc("Configure hamster-mounted cavalry. Tweak speeds, toggles, and physics. Don't blame me if you accidentally zoom off a cliff after turning up the speed too high.")
@@ -1148,7 +1287,6 @@ public class AhpMainConfig extends Config {
             );
 
     @ConfigGroup.Pop
-    @ConfigGroup.Pop
     @Translatable.Name("Sprint Ride Speed")
     @Translatable.Desc("The speed multiplier when sprinting. Hold on to your acorn hat. 0.35 is the default. I wish it was a nice round number, but alas, hamster riding is a complex enigma.")
     public ValidatedCondition<Double> ridingSprintSpeedMultiplier = new ValidatedDouble(0.35, 1.0, 0.0)
@@ -1157,4 +1295,13 @@ public class AhpMainConfig extends Config {
                     Component.translatable("config.adorablehamsterpets.condition.riding_enabled"),
                     () -> 0.8
             );
+    @Translatable.Name("Feather Yeeting Settings")
+    @Translatable.Desc("Configure the commissioned Feather Yeeting status effect.")
+    public ConfigGroup featherYeeting = new ConfigGroup("featherYeeting", true);
+
+    @ConfigGroup.Pop
+    @ConfigGroup.Pop
+    @Translatable.Name("Throw Cooldown Reduction")
+    @Translatable.Desc("Percentage removed from a hamster's base throw cooldown when the throwing player has Feather Yeeting. 0% preserves the base cooldown; 100% removes it.")
+    public ValidatedInt featherYeetingCooldownReductionPercent = new ValidatedInt(50, 100, 0);
 }

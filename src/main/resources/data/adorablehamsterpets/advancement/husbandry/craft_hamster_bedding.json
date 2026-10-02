@@ -19,7 +19,7 @@
     "crafted_hamster_bedding": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "adorablehamsterpets:hamster_bedding"
+        "recipes": ["adorablehamsterpets:hamster_bedding"]
       }
     }
   }

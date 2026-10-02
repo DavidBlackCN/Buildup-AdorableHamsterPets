@@ -3,16 +3,17 @@ package net.dawson.adorablehamsterpets.advancement.criterion;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
 
 public class HideAndSeekFoundCriterion extends SimpleCriterionTrigger<HideAndSeekFoundCriterion.Conditions> {
 
     public static final Codec<Conditions> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player)
+                    LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Conditions::player)
             ).apply(instance, Conditions::new)
     );
 
@@ -25,10 +26,10 @@ public class HideAndSeekFoundCriterion extends SimpleCriterionTrigger<HideAndSee
         return CODEC;
     }
 
-    public record Conditions(Optional<ContextAwarePredicate> player) implements SimpleCriterionTrigger.SimpleInstance {
+    public record Conditions(Optional<Holder<LootItemCondition>> player) implements SimpleCriterionTrigger.SimpleInstance {
         public boolean matches(ServerPlayer playerEntity) {
             return this.player.isEmpty()
-                    || this.player.get().matches(EntityPredicate.createContext(playerEntity, playerEntity));
+                    || this.player.get().value().test(EntityPredicate.createContext(playerEntity, playerEntity));
         }
     }
 }

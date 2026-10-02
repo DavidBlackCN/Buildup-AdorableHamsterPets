@@ -45,7 +45,7 @@ public class ModItems {
 
     // --- Core Items ---
     public static final RegistrySupplier<Item> HAMSTER_GUIDE_BOOK = registerItem("hamster_guide_book",
-            () -> new PatchouliGuideBookItem(itemProperties().stacksTo(1)));
+            () -> new HamsterGuideBookItem(itemProperties().stacksTo(1)));
 
     public static final RegistrySupplier<Item> HAMSTER_SPAWN_EGG = registerItem("hamster_spawn_egg",
             () -> new SpawnEggItem(itemProperties().spawnEgg(net.dawson.adorablehamsterpets.entity.ModEntities.HAMSTER.get())));
@@ -125,6 +125,7 @@ public class ModItems {
     public static final ResourceKey<JukeboxSong> CHEESE_SONG_8_BIT_KEY = ResourceKey.create(Registries.JUKEBOX_SONG, Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "ahp_theme_song_8_bit"));
     public static final ResourceKey<JukeboxSong> BLUE_CHEESE_SONG_LOW_FI_KEY = ResourceKey.create(Registries.JUKEBOX_SONG, Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "ahp_theme_song_low_fi"));
     public static final ResourceKey<JukeboxSong> PARMESAN_SONG_ORCHESTRAL_KEY = ResourceKey.create(Registries.JUKEBOX_SONG, Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "ahp_theme_song_orchestral"));
+    public static final ResourceKey<JukeboxSong> ACORN_SONG_ZAMPONA_KEY = ResourceKey.create(Registries.JUKEBOX_SONG, Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "ahp_theme_song_zampona"));
 
     public static final RegistrySupplier<Item> MUSIC_DISC_CHEESE = registerItem("music_disc_cheese",
             () -> new Item(itemProperties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(CHEESE_SONG_8_BIT_KEY)) {
@@ -158,6 +159,34 @@ public class ModItems {
                 public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
                     if (Configs.AHP_UI.enableItemTooltips) {
                         tooltip.accept(Component.translatable("tooltip.adorablehamsterpets.music_disc_parmesan.hint").withStyle(ChatFormatting.GOLD));
+                    } else if (!Platform.isModLoaded("emi")) {
+                        tooltip.accept(Component.literal("Adorable Hamster Pets").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
+                    }
+                    super.appendHoverText(stack, context, display, tooltip, type);
+                }
+            });
+
+    public static final RegistrySupplier<Item> MUSIC_DISC_ACORN = registerItem("music_disc_acorn",
+            () -> new Item(itemProperties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(ACORN_SONG_ZAMPONA_KEY)) {
+                @Override
+                public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
+                    if (Configs.AHP_UI.enableItemTooltips) {
+                        tooltip.accept(Component.translatable("tooltip.adorablehamsterpets.music_disc_acorn.hint").withStyle(ChatFormatting.GOLD));
+                    } else if (!Platform.isModLoaded("emi")) {
+                        tooltip.accept(Component.literal("Adorable Hamster Pets").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
+                    }
+                    super.appendHoverText(stack, context, display, tooltip, type);
+                }
+            });
+
+    public static final RegistrySupplier<Item> ACORN_RING = registerItem("acorn_ring",
+            () -> new Item(itemProperties().stacksTo(64)) {
+                @Override
+                public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                            Consumer<Component> tooltip, TooltipFlag type) {
+                    if (Configs.AHP_UI.enableItemTooltips) {
+                        tooltip.accept(Component.translatable("tooltip.adorablehamsterpets.acorn_ring.hint1").withStyle(ChatFormatting.GOLD));
+                        tooltip.accept(Component.translatable("tooltip.adorablehamsterpets.acorn_ring.hint2").withStyle(ChatFormatting.GRAY));
                     } else if (!Platform.isModLoaded("emi")) {
                         tooltip.accept(Component.literal("Adorable Hamster Pets").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
                     }
@@ -206,6 +235,18 @@ public class ModItems {
                     super.appendHoverText(stack, context, display, tooltip, type);
                 }
             });
+
+    public static final RegistrySupplier<Item> ACORN_FLUTE_LUSH = registerItem("acorn_flute_lush",
+            () -> new net.dawson.adorablehamsterpets.item.custom.AcornFluteItem(itemProperties().stacksTo(16),
+                    net.dawson.adorablehamsterpets.flute.AcornFluteVariant.LUSH));
+
+    public static final RegistrySupplier<Item> ACORN_FLUTE_EMBER = registerItem("acorn_flute_ember",
+            () -> new net.dawson.adorablehamsterpets.item.custom.AcornFluteItem(itemProperties().stacksTo(16),
+                    net.dawson.adorablehamsterpets.flute.AcornFluteVariant.EMBER));
+
+    public static final RegistrySupplier<Item> ACORN_FLUTE_HARMONY = registerItem("acorn_flute_harmony",
+            () -> new net.dawson.adorablehamsterpets.item.custom.AcornFluteItem(itemProperties().stacksTo(16),
+                    net.dawson.adorablehamsterpets.flute.AcornFluteVariant.HARMONY));
 
     // --- Hamster Armor ---
     public static final RegistrySupplier<Item> HAMSTER_ARMOR_ACORN = registerItem("hamster_armor_acorn",

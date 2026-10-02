@@ -36,7 +36,7 @@ public class HamsterBedRenderer extends GeoBlockRenderer<HamsterBedBlockEntity, 
         super.adjustRenderPose(renderPass);
         if (renderPass.getOrDefaultGeckolibData(HamsterBedModel.UPSIDE_DOWN, false)) {
             renderPass.poseStack().translate(0.5, 0.5, 0.5);
-            renderPass.poseStack().mulPose(Axis.XP.rotationDegrees(180));
+            renderPass.poseStack().rotate(Axis.XP.rotationDegrees(180));
             renderPass.poseStack().translate(-0.5, -0.5, -0.5);
         }
     }

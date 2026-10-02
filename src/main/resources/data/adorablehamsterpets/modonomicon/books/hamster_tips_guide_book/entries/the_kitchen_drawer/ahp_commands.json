@@ -1,0 +1,138 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_kitchen_drawer/ahp_commands",
+  "name": "book.adorablehamsterpets.entry.ahp_commands",
+  "category": "adorablehamsterpets:the_kitchen_drawer",
+  "icon": "minecraft:command_block",
+  "x": 0,
+  "y": 0,
+  "sort_number": 3,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "spawn_hamster",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page1.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "spawn_all_bases",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page2.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page2.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "performance_mode",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page3.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page3.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "spawn_all_bases_2D",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page4.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page4.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "spawn_all_bases_3D",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page5.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page5.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "optional_arguments_1",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page6.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page6.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "optional_arguments_2",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page7.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page7.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "genetics_visualizer",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page8.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page8.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "spawn_random_group",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page9.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page9.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "undo_last_spawn",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page10.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page10.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "print_genetics_report",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page11.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page11.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "set_age",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page12.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page12.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "reset_player_breeding",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page13.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page13.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "reset_hamster_breeding",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page14.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page14.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "reset_tree_heist",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.page15.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.page15.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "give_guidebook",
+      "title": "book.adorablehamsterpets.entry.guidebook_retrieval.title",
+      "text": "book.adorablehamsterpets.entry.guidebook_retrieval.text",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_17",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.fever.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.fever.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_18",
+      "title": "book.adorablehamsterpets.entry.ahp_commands.reset.header",
+      "text": "book.adorablehamsterpets.entry.ahp_commands.reset.body",
+      "show_title_separator": true
+    }
+  ]
+}

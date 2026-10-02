@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_hamster_life/basic_care",
+  "name": "book.adorablehamsterpets.entry.basic_care",
+  "category": "adorablehamsterpets:the_hamster_life",
+  "icon": "minecraft:textures/particle/heart.png",
+  "x": 0,
+  "y": 0,
+  "sort_number": 2,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.basic_care",
+      "text": "book.adorablehamsterpets.entry.basic_care.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.basic_care.page2.body"
+    }
+  ]
+}

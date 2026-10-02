@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_hamster_life/taming",
+  "name": "book.adorablehamsterpets.entry.taming",
+  "category": "adorablehamsterpets:the_hamster_life",
+  "icon": "minecraft:lead",
+  "x": 0,
+  "y": 0,
+  "sort_number": 1,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.taming.page1.header",
+      "text": "book.adorablehamsterpets.entry.taming.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "book.adorablehamsterpets.entry.taming.page2.header",
+      "text": "book.adorablehamsterpets.entry.taming.page2.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_3",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.taming.page3.body"
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_4",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.taming.page4.body"
+    }
+  ]
+}

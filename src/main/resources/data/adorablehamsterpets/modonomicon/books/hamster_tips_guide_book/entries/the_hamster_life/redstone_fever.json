@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:the_hamster_life/redstone_fever",
+  "name": "book.adorablehamsterpets.entry.redstone_fever",
+  "category": "adorablehamsterpets:the_hamster_life",
+  "icon": "adorablehamsterpets:acorn_flute_ember",
+  "x": 0,
+  "y": 0,
+  "sort_number": 25,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "text": "book.adorablehamsterpets.entry.redstone_fever.page1.body",
+      "title": "book.adorablehamsterpets.entry.redstone_fever",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "text": "book.adorablehamsterpets.entry.redstone_fever.page2.body",
+      "title": ""
+    }
+  ]
+}

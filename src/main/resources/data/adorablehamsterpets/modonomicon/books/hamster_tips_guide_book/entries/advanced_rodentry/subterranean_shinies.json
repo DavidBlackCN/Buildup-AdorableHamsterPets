@@ -1,0 +1,23 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/subterranean_shinies",
+  "name": "book.adorablehamsterpets.entry.subterranean_shinies",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "minecraft:diamond",
+  "x": 0,
+  "y": 0,
+  "sort_number": 5,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.subterranean_shinies",
+      "text": "book.adorablehamsterpets.entry.subterranean_shinies.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:empty",
+      "id": "page_2"
+    }
+  ]
+}

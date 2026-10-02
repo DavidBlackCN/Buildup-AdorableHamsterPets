@@ -1,0 +1,71 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:crops_food/green_beans",
+  "name": "book.adorablehamsterpets.entry.green_beans",
+  "category": "adorablehamsterpets:crops_food",
+  "icon": "adorablehamsterpets:green_beans",
+  "x": 0,
+  "y": 0,
+  "sort_number": 3,
+  "pages": [
+    {
+      "type": "modonomicon:spotlight",
+      "id": "bush",
+      "title": "book.adorablehamsterpets.entry.green_beans",
+      "text": "book.adorablehamsterpets.entry.green_beans.page1.body",
+      "item": {
+        "id": "adorablehamsterpets:wild_green_bean_bush"
+      }
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_2",
+      "title": "book.adorablehamsterpets.entry.green_beans.page1.image_title",
+      "text": "",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/green_beans/green_beans_wild_bush.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "crop",
+      "title": "book.adorablehamsterpets.entry.green_beans.page2.header",
+      "text": "book.adorablehamsterpets.entry.green_beans.page2.body",
+      "images": [
+        "adorablehamsterpets:textures/block/green_beans_crop_stage3.png"
+      ],
+      "border": false,
+      "display_mode": "small"
+    },
+    {
+      "type": "modonomicon:image",
+      "id": "page_4",
+      "title": "",
+      "text": "",
+      "images": [
+        "adorablehamsterpets:textures/guidebook/green_beans/green_beans_crop.png",
+        "adorablehamsterpets:textures/guidebook/green_beans/green_beans_item.png"
+      ],
+      "border": false,
+      "use_legacy_rendering": true
+    },
+    {
+      "type": "modonomicon:spotlight",
+      "id": "item",
+      "title": "book.adorablehamsterpets.entry.green_beans.page3.header",
+      "text": "book.adorablehamsterpets.entry.green_beans.page3.body",
+      "item": {
+        "id": "adorablehamsterpets:green_beans"
+      }
+    },
+    {
+      "type": "modonomicon:smelting_recipe",
+      "id": "page_6",
+      "text": "book.adorablehamsterpets.entry.green_beans.page4.body",
+      "title1": "",
+      "recipe_id_1": "adorablehamsterpets:steamed_green_beans_from_smelting_green_beans"
+    }
+  ]
+}

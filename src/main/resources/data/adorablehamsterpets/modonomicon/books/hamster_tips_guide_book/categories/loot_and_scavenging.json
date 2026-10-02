@@ -1,0 +1,7 @@
+{
+  "name": "book.adorablehamsterpets.category.loot_and_scavenging",
+  "description": "book.adorablehamsterpets.category.loot_and_scavenging.desc",
+  "icon": "minecraft:compass",
+  "sort_number": 5,
+  "display_mode": "index"
+}

@@ -7,8 +7,8 @@
         "minecraft:potion_contents": {
           "potion":"minecraft:swiftness"
         },
-        "minecraft:item_name": "{\"text\":\"Hamster Super Serum\",\"italic\":false,\"color\":\"light_purple\"}",
-        "minecraft:custom_model_data": 1
+        "minecraft:item_name": { "text": "Hamster Super Serum", "italic": false, "color": "light_purple" },
+        "minecraft:custom_model_data": { "floats": [1.0] }
       }
     },
     "title": {

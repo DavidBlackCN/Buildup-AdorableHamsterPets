@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/crop_harvesting",
+  "name": "Crop Harvesting",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "minecraft:wheat",
+  "x": 0,
+  "y": 0,
+  "sort_number": 4,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.crop_harvesting",
+      "text": "book.adorablehamsterpets.entry.crop_harvesting.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.crop_harvesting.page2.body"
+    }
+  ]
+}

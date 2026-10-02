@@ -1,6 +1,5 @@
 package net.dawson.adorablehamsterpets.block.custom;
 
-import com.mojang.serialization.MapCodec;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.config.AhpWorldGenConfig;
 import net.dawson.adorablehamsterpets.item.ModItems;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.TallFlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -38,7 +38,6 @@ public class SunflowerBlock extends TallFlowerBlock implements BonemealableBlock
      *        Constants and Static Utilities
      * ────────────────────────────────────────────────────────────────────────────*/
 
-    public static final MapCodec<SunflowerBlock> CODEC = TallFlowerBlock.simpleCodec(SunflowerBlock::new);
     public static final BooleanProperty HAS_SEEDS = BooleanProperty.create("has_seeds");
     public static final BooleanProperty LIT = BlockStateProperties.LIT; // For glowing sunflower Easter egg
 
@@ -58,11 +57,6 @@ public class SunflowerBlock extends TallFlowerBlock implements BonemealableBlock
      *        Public Methods
      * ────────────────────────────────────────────────────────────────────────────*/
 
-    @SuppressWarnings("unchecked")
-    @Override
-    public MapCodec<TallFlowerBlock> codec() {
-        return (MapCodec<TallFlowerBlock>) (Object) CODEC;
-    }
 
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -201,18 +195,18 @@ public class SunflowerBlock extends TallFlowerBlock implements BonemealableBlock
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state, BonemealSource source) {
         // Allow bonemeal anywhere to duplicate the flower (vanilla behavior for tall flowers)
         return true;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level world, RandomSource random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level world, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel world, RandomSource random, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel world, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         // Vanilla behavior: drop a copy of the flower
         popResource(world, pos, new ItemStack(ModItems.SUNFLOWER_BLOCK_ITEM.get()));
     }

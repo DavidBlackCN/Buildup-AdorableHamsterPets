@@ -1,0 +1,25 @@
+{
+  "type": "modonomicon:content",
+  "id": "adorablehamsterpets:advanced_rodentry/aggression_states",
+  "name": "book.adorablehamsterpets.entry.aggression_states",
+  "category": "adorablehamsterpets:advanced_rodentry",
+  "icon": "minecraft:tnt",
+  "x": 0,
+  "y": 0,
+  "sort_number": 6,
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "id": "page_1",
+      "title": "book.adorablehamsterpets.entry.aggression_states",
+      "text": "book.adorablehamsterpets.entry.aggression_states.page1.body",
+      "show_title_separator": true
+    },
+    {
+      "type": "modonomicon:text",
+      "id": "page_2",
+      "title": "",
+      "text": "book.adorablehamsterpets.entry.aggression_states.controls.body"
+    }
+  ]
+}

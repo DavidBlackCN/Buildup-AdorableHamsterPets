@@ -1,0 +1,10 @@
+{
+  "name": "book.adorablehamsterpets.hamster_guide_book.title",
+  "description": "book.adorablehamsterpets.category.landing_page.desc",
+  "tooltip": "book.adorablehamsterpets.hamster_guide_book.subtitle",
+  "display_mode": "index",
+  "font": "minecraft:default",
+  "generate_book_item": false,
+  "custom_book_item": "adorablehamsterpets:hamster_guide_book",
+  "default_allow_page_split": true
+}

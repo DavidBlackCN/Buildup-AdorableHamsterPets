@@ -1,0 +1,7 @@
+{
+  "name": "book.adorablehamsterpets.category.accessories",
+  "description": "book.adorablehamsterpets.category.accessories.desc",
+  "icon": "minecraft:nether_star",
+  "sort_number": 1,
+  "display_mode": "index"
+}

@@ -51,7 +51,7 @@ public class HamsterMateGoal extends Goal {
     @Override
     public boolean canUse() {
         // Master siting check
-        if (this.hamster.isOrderedToSit()) {
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)) {
             return false;
         }
 
@@ -67,6 +67,7 @@ public class HamsterMateGoal extends Goal {
     public boolean canContinueToUse() {
         return this.targetMate != null
                 && this.targetMate.isAlive()
+                && !HamsterMovementUtil.shouldNotMove(this.hamster)
                 && this.hamster.isInCustomLove()
                 && this.targetMate.isInCustomLove()
                 && this.timer < BREEDING_TIME_TICKS;

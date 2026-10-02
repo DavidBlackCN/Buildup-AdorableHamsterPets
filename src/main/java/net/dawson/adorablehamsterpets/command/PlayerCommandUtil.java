@@ -48,9 +48,9 @@ public class PlayerCommandUtil {
 
         final int finalCount = count;
         if (finalCount > 0) {
-            source.sendSuccess(() -> Component.literal("Unlocked " + finalCount + " Adorable Hamster Pets advancements."), true);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.advancements.unlocked", finalCount), true);
         } else {
-            source.sendSuccess(() -> Component.literal("No new Adorable Hamster Pets advancements to unlock or all already unlocked."), true);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.advancements.none"), true);
         }
         return finalCount;
     }
@@ -67,15 +67,7 @@ public class PlayerCommandUtil {
     /**
      * Spawns a new copy of the Hamster Tips guide book into the player's inventory.
      */
-    public static int executeGiveGuidebook(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        // Deliver guidebook: no advancement flag, no fallback message, play effect, do not close GUI.
-        AdorableHamsterPets.deliverGuidebook(player, false, false, true, false);
 
-        // Update tracking cache so the warning doesn't trigger
-        ((PlayerEntityAccessor) player).ahp$initGuideBookTracking(true);
-        return 1;
-    }
 
     /**
      * Wipes the player's local NBT memory regarding which trees they've exhausted.
@@ -106,7 +98,7 @@ public class PlayerCommandUtil {
         if (targets.isEmpty()) {
             HamsterEntity target = getTargetHamster(source.getPlayerOrException());
             if (target == null) {
-                source.sendSuccess(() -> Component.literal("No hamster found within 5 blocks. Look closer or specify a target.").withStyle(ChatFormatting.RED), false);
+                source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.no_target").withStyle(ChatFormatting.RED), false);
                 return 0;
             }
             target.timesBred = 0;
@@ -121,7 +113,7 @@ public class PlayerCommandUtil {
         }
 
         final int finalCount = count;
-        source.sendSuccess(() -> Component.literal("Reset times bred to 0 for " + finalCount + " hamster(s).").withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.breeding_reset", finalCount).withStyle(ChatFormatting.GREEN), true);
         return finalCount;
     }
 
@@ -149,7 +141,7 @@ public class PlayerCommandUtil {
         if (targets.isEmpty()) {
             HamsterEntity target = getTargetHamster(source.getPlayerOrException());
             if (target == null) {
-                source.sendSuccess(() -> Component.literal("No hamster found within 5 blocks. Look closer or specify a target.").withStyle(ChatFormatting.RED), false);
+                source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.no_target").withStyle(ChatFormatting.RED), false);
                 return 0;
             }
             target.totalAgeTicks = newAgeTicks;
@@ -164,7 +156,13 @@ public class PlayerCommandUtil {
         }
 
         final int finalCount = count;
-        source.sendSuccess(() -> Component.literal("Set age to " + amount + " " + unit + " (" + newAgeTicks + " ticks) for " + finalCount + " hamster(s).").withStyle(ChatFormatting.GREEN), true);
+        String unitKey = switch (unit.toLowerCase(java.util.Locale.ROOT)) {
+            case "months" -> "command.adorablehamsterpets.age.months";
+            case "years" -> "command.adorablehamsterpets.age.years";
+            default -> "command.adorablehamsterpets.age.days";
+        };
+        source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.age.set",
+                amount, Component.translatable(unitKey), newAgeTicks, finalCount).withStyle(ChatFormatting.GREEN), true);
         return finalCount;
     }
 
@@ -176,7 +174,7 @@ public class PlayerCommandUtil {
         HamsterPaletteManager.printGeneticsReport(source, toChat);
 
         if (!toChat) {
-            source.sendSuccess(() -> Component.literal("Genetics Engine report printed to server console (check your 'latest.log' file)").withStyle(ChatFormatting.GREEN), false);
+            source.sendSuccess(() -> Component.translatable("command.adorablehamsterpets.report.saved").withStyle(ChatFormatting.GREEN), false);
         }
         return 1;
     }

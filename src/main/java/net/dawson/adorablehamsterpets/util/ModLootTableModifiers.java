@@ -11,8 +11,7 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import java.util.List;
 
 public class ModLootTableModifiers {
@@ -94,7 +93,7 @@ public class ModLootTableModifiers {
                 float chance = config.oakLeavesAcornDropChance.get();
                 if (chance > 0) {
                     context.withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .when(LootItemRandomChanceCondition.randomChance(chance))
                             .add(LootItem.lootTableItem(ModItems.ACORN.get())));
                 }
@@ -105,22 +104,28 @@ public class ModLootTableModifiers {
                 float chance = config.seedLootChance.get();
                 if (chance > 0) {
                     context.withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .when(LootItemRandomChanceCondition.randomChance(chance)) // 60% chance to find a seed stash
                             .add(LootItem.lootTableItem(ModItems.GREEN_BEAN_SEEDS.get()).setWeight(1))
                             .add(LootItem.lootTableItem(ModItems.CUCUMBER_SEEDS.get()).setWeight(1))
                             .add(LootItem.lootTableItem(ModItems.SUNFLOWER_SEEDS.get()).setWeight(1))
-                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 3.0f))) // 1-3 seeds
+                            .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))) // 1-3 seeds
                     );
                 }
             }
 
             // --- 3. Standard Armor (Uncommon) ---
             if (UNCOMMON_LOOT_LOCATIONS.contains(tableId)) {
+                float ringChance = config.acornRingLootChance.get();
+                if (ringChance > 0) {
+                    context.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                            .when(LootItemRandomChanceCondition.randomChance(ringChance))
+                            .add(LootItem.lootTableItem(ModItems.ACORN_RING.get())));
+                }
                 float chance = config.standardArmorLootChance.get();
                 if (chance > 0) {
                     context.withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .when(LootItemRandomChanceCondition.randomChance(chance)) // 30% Chance
                             .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_ACORN.get()).setWeight(3)) // Common
                             .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_IRON.get()).setWeight(2))  // Uncommon
@@ -135,7 +140,7 @@ public class ModLootTableModifiers {
                 float diamondChance = config.highTierArmorLootChance.get();
                 if (diamondChance > 0) {
                     context.withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .when(LootItemRandomChanceCondition.randomChance(diamondChance)) // 20% chance
                             .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_DIAMOND.get()))
                     );
@@ -146,7 +151,7 @@ public class ModLootTableModifiers {
                     float netheriteChance = config.netheriteArmorLootChance.get();
                     if (netheriteChance > 0) {
                         context.withPool(LootPool.lootPool()
-                                .setRolls(ConstantValue.exactly(1))
+                                .setRolls(ContextIntProviders.exactly(1))
                                 .when(LootItemRandomChanceCondition.randomChance(netheriteChance)) // 10% chance
                                 .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_NETHERITE.get()))
                         );
@@ -159,7 +164,7 @@ public class ModLootTableModifiers {
                 float chance = config.accessoryLootChance.get();
                 if (chance > 0) {
                     context.withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .when(LootItemRandomChanceCondition.randomChance(chance)) // 2.5% Chance
                             .add(LootItem.lootTableItem(ModItems.ACORN_HAT.get()))
                     );
@@ -171,7 +176,7 @@ public class ModLootTableModifiers {
                 float basicChance = config.basicSmithingTemplateLootChance.get();
                 if (basicChance > 0) {
                     context.withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .when(LootItemRandomChanceCondition.randomChance(basicChance)) // 20% chance
                             .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_TRIM_SMITHING_TEMPLATE_IRON.get()).setWeight(1))
                             .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_TRIM_SMITHING_TEMPLATE_GOLD.get()).setWeight(1))
@@ -184,7 +189,7 @@ public class ModLootTableModifiers {
                 float advancedChance = config.advancedSmithingTemplateLootChance.get();
                 if (advancedChance > 0) {
                     context.withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .when(LootItemRandomChanceCondition.randomChance(advancedChance)) // 10% chance
                             .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_TRIM_SMITHING_TEMPLATE_DIAMOND.get()).setWeight(1))
                             .add(LootItem.lootTableItem(ModItems.HAMSTER_ARMOR_TRIM_SMITHING_TEMPLATE_NETHERITE.get()).setWeight(1))

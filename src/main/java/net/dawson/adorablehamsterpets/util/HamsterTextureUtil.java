@@ -101,7 +101,7 @@ public class HamsterTextureUtil {
         // Output clickable path to player chat
         if (player != null) {
             Path debugDir = Platform.getGameFolder().resolve("ahp_printed_textures");
-            player.sendSystemMessage(Component.literal("Dumped " + count + " hamster textures to: " + debugDir.toAbsolutePath()).withStyle(ChatFormatting.WHITE));
+            player.sendSystemMessage(Component.translatable("command.adorablehamsterpets.textures.saved", count, debugDir.toAbsolutePath().toString()).withStyle(ChatFormatting.WHITE));
         }
     }
 
@@ -135,45 +135,49 @@ public class HamsterTextureUtil {
         boolean redEyes = genome.eyeGenotype() == 2 && Configs.AHP_MAIN.enableRedEyes;
         boolean isSweetPotato = hamster.isSweetPotato();
         boolean isHamtaro = hamster.isHamtaro();
+        boolean isRedstoneFever = hamster.hasRedstoneFever();
+        int redstoneFeverScarVariant = isRedstoneFever ? hamster.getRedstoneFeverScarVariant() : -1;
 
         // --- Extract Equipment States ---
         ItemStack armorStack = hamster.getArmorStack();
         String armorMaterial = "none";
         Identifier armorTextureId = null;
 
-        if (Configs.AHP_MAIN.enableArmorVisuals && !armorStack.isEmpty() && armorStack.getItem() instanceof HamsterArmorItem armorItem) {
+        if (Configs.AHP_MAIN.enableArmorVisuals && hamster.isArmorVisible() && !armorStack.isEmpty() && armorStack.getItem() instanceof HamsterArmorItem armorItem) {
             armorMaterial = armorItem.getMaterial().getName();
             armorTextureId = armorItem.getEntityTexture();
         }
 
-        ArmorTrim trim = armorStack.isEmpty() ? null : armorStack.get(DataComponents.TRIM);
+        ArmorTrim trim = armorTextureId == null ? null : armorStack.get(DataComponents.TRIM);
         String trimPattern = trim != null ? trim.pattern().unwrapKey().map(key -> key.identifier().getPath()).orElse("none") : "none";
-        String trimMaterialAsset = trim != null ? trim.material().value().assets().base().suffix() : "none";
+        String trimMaterialAsset = trim != null ? trim.material().value().paletteId().toString() : "none";
 
         boolean hasAcornHat = false;
         ItemStack accessoryStack = hamster.getAccessoryStack();
 
         if (accessoryStack.is(ModItems.ACORN_HAT.get())) {
             hasAcornHat = true;
-        } else if (!armorStack.isEmpty() && armorStack.is(ModItems.HAMSTER_ARMOR_ACORN.get()) && Configs.AHP_MAIN.renderAcornHat.get()) {
+        } else if (hamster.isArmorVisible() && Configs.AHP_MAIN.enableArmorVisuals && armorStack.is(ModItems.HAMSTER_ARMOR_ACORN.get()) && Configs.AHP_MAIN.renderAcornHat.get()) {
             hasAcornHat = true;
         }
 
         // True if they have any flower equipped AND its position tracker is > 0
-        boolean hasFlower = hamster.getEntityData().get(HamsterEntity.FLOWER_POS) > 0 && accessoryStack.is(ItemTags.FLOWERS);
+        boolean hasFlower = hamster.getEntityData().get(HamsterEntity.FLOWER_POS) > 0 && accessoryStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.FLOWERS);
         String flowerTexturePath = hasFlower ? getFlowerTexture(accessoryStack) : "";
 
         // --- Generate Cache Key ---
-        String cacheKey = String.format("comp_%s_w%d%s_b%d%s_e%b_a%s_tp%s_tm%s_h%b_f%b%s_sp%b_hm%b_pbr%b_em%b",
+        String cacheKey = String.format("comp_%s_w%d%s_b%d%s_e%b_rf%b_sr%d_a%s_tp%s_tm%s_h%b_f%b%s_sp%b_hm%b_pbr%b_em%b",
                 genome.basePaletteId(),
                 genome.wildOverlayPattern(),
                 genome.wildOverlayPaletteId() != null ? genome.wildOverlayPaletteId() : "",
                 genome.breedingOverlayPattern(),
                 genome.breedingOverlayPaletteId() != null ? genome.breedingOverlayPaletteId() : "",
                 redEyes,
+                isRedstoneFever,
+                redstoneFeverScarVariant,
                 armorMaterial,
                 trimPattern,
-                trimMaterialAsset,
+                trimMaterialAsset.replace(':', '_').replace('/', '_'),
                 hasAcornHat,
                 hasFlower,
                 flowerTexturePath,
@@ -290,7 +294,37 @@ public class HamsterTextureUtil {
                 eyeLayer.close();
             }
 
-            // --- 6. Armor Layer ---
+            // --- 6. Redstone Fever Skin ---
+            if (isRedstoneFever) {
+                int feverSkinSpecular = AbgrColor.color(255, skinSss, 0, 120);
+                NativeImage feverSkinLayer = readRawImage("textures/entity/hamster/appearance/conditions/redstone_fever/skin.png");
+                if (feverSkinLayer != null) {
+                    blendLayer(composite, specularImg, normalImg, feverSkinLayer, feverSkinSpecular);
+                    feverSkinLayer.close();
+                }
+
+                // --- 7. Redstone Fever Scar ---
+                if (redstoneFeverScarVariant >= 0 && redstoneFeverScarVariant < 3) {
+                    NativeImage scarLayer = readRawImage(
+                            "textures/entity/hamster/appearance/conditions/redstone_fever/scar_"
+                                    + (redstoneFeverScarVariant + 1) + ".png");
+                    if (scarLayer != null) {
+                        blendLayer(composite, specularImg, normalImg, scarLayer, feverSkinSpecular);
+                        scarLayer.close();
+                    }
+                }
+
+                // --- 8. Redstone Fever Eye Color ---
+                // Using dedicated render layer for emissiveness so it works without shaders
+                int feverEyeSpecular = AbgrColor.color(255, 0, 0, 0);
+                NativeImage feverEyeLayer = readRawImage("textures/entity/hamster/appearance/conditions/redstone_fever/eyes.png");
+                if (feverEyeLayer != null) {
+                    blendLayer(composite, specularImg, normalImg, feverEyeLayer, feverEyeSpecular);
+                    feverEyeLayer.close();
+                }
+            }
+
+            // --- 9. Armor Layer ---
             if (armorTextureId != null) {
                 int armorSpecular = Configs.AHP_MAIN.enableArmorPbr.get() ? getArmorSpecular(armorMaterial) : AbgrColor.color(255, 0, 0, 0);
                 NativeImage armorLayer = readRawImage(armorTextureId.getPath());
@@ -302,7 +336,7 @@ public class HamsterTextureUtil {
                     armorLayer.close();
                 }
 
-                // --- 7. Armor Trim Layer ---
+                // --- 10. Armor Trim Layer ---
                 if (!trimPattern.equals("none") && !trimMaterialAsset.equals("none") && Configs.AHP_MAIN.enableArmorVisuals) {
                     NativeImage trimLayer = createTrimLayerImage(trimPattern, trimMaterialAsset);
                     if (trimLayer != null) {
@@ -328,7 +362,7 @@ public class HamsterTextureUtil {
                 }
             }
 
-            // --- Accessories ---
+            // --- 11. Accessories ---
             // Medium Matte → R:50
             // No Reflectance → G:0
             // Low SSS → B:80
@@ -584,7 +618,7 @@ public class HamsterTextureUtil {
      */
     private static NativeImage createTrimLayerImage(String patternName, String materialAssetName) {
         // 1. Get 8-color base palette and 8-color target material palette
-        int[] basePalette = getOrLoadVanillaTrimPalette("trim_palette");
+        int[] basePalette = getOrLoadVanillaTrimPalette("minecraft:trim_base");
         int[] materialPalette = getOrLoadVanillaTrimPalette(materialAssetName);
 
         if (basePalette == null || materialPalette == null) {
@@ -631,7 +665,7 @@ public class HamsterTextureUtil {
      */
     private static int[] getOrLoadVanillaTrimPalette(String assetName) {
         return TRIM_PALETTE_CACHE.computeIfAbsent(assetName, key -> {
-            Identifier paletteId = Identifier.fromNamespaceAndPath("minecraft", "textures/trims/color_palettes/" + key + ".png");
+            Identifier paletteId = Identifier.parse(key).withPath(path -> "textures/palettes/" + path + ".png");
 
             try {
                 var resource = Minecraft.getInstance().getResourceManager().getResource(paletteId);

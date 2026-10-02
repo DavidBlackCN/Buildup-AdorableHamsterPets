@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.math.BigInteger;
 import java.text.NumberFormat;
 import java.util.*;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /**
  * The central brain of the hamster genetics system.
@@ -272,14 +272,10 @@ public class HamsterPaletteManager {
      * Can be routed to the server console or directly to a player's chat.
      */
     public static void printGeneticsReport(@Nullable CommandSourceStack source, boolean toChat) {
-        Consumer<String> output = line -> {
+        BiConsumer<String, Component> output = (line, chatText) -> {
             if (toChat && source != null) {
-                // Strip ASCII box formatting and normalize dotted leaders
-                final String chatLine = line.replaceAll("^\\s*\\|\\s*", "")
-                        .replaceAll("\\.{2,}", "...");
-
-                if (!chatLine.trim().isEmpty()) {
-                    source.sendSuccess(() -> Component.literal(chatLine).withStyle(ChatFormatting.WHITE), false);
+                if (chatText != null) {
+                    source.sendSuccess(() -> chatText.copy().withStyle(ChatFormatting.WHITE), false);
                 }
             } else {
                 AdorableHamsterPets.LOGGER.info(line);
@@ -307,38 +303,38 @@ public class HamsterPaletteManager {
         BigInteger connections = bigN.multiply(bigN.add(BigInteger.ONE)).divide(BigInteger.TWO);
         NumberFormat formatter = NumberFormat.getIntegerInstance();
 
-        output.accept("  |                                                                                      ");
-        output.accept("  |                                                                                      ");
-        output.accept("  |                      Adorable Hamster Pets Procedural Genetics Engine                ");
+        output.accept("  |                                                                                      ", null);
+        output.accept("  |                                                                                      ", null);
+        output.accept("  |                      Adorable Hamster Pets Procedural Genetics Engine                ", Component.translatable("command.adorablehamsterpets.report.title"));
         output.accept(toChat
                 ? "-------------------------------------------"
-                : "  |      --------------------------------------------------------------------------------");
-        output.accept(String.format("  |      Base Fur Palettes ................. | %d", basePalettes));
-        output.accept(String.format("  |      Base Fur Patterns ................. | x %d", BASE_PATTERN_NAMES.size()));
-        output.accept(String.format("  |      Potential Wild Overlay Types ...... | x %d (%d Palettes x %d Patterns + 1 blank)", maxWildOverlays, wildAllowedPalettesCount, overlayPatterns));
-        output.accept(String.format("  |      Potential Breeding Overlay Types .. | x %d (%d Palettes x %d Patterns + 1 blank)", maxBreedingOverlays, basePalettes, overlayPatterns));
-        output.accept(String.format("  |      Potential Eye Color Types ......... | x %d", visualEyeStates));
-        output.accept(String.format("  |      Visually Distinct Wild Variants ... | = %s", formatter.format(wildVisuallyDistinct)));
-        output.accept("  |        ↑ Filtered: Overlays must...");
+                : "  |      --------------------------------------------------------------------------------", Component.literal("-------------------------------------------"));
+        output.accept(String.format("  |      Base Fur Palettes ................. | %d", basePalettes), Component.translatable("command.adorablehamsterpets.report.palettes", basePalettes));
+        output.accept(String.format("  |      Base Fur Patterns ................. | x %d", BASE_PATTERN_NAMES.size()), Component.translatable("command.adorablehamsterpets.report.patterns", BASE_PATTERN_NAMES.size()));
+        output.accept(String.format("  |      Potential Wild Overlay Types ...... | x %d (%d Palettes x %d Patterns + 1 blank)", maxWildOverlays, wildAllowedPalettesCount, overlayPatterns), Component.translatable("command.adorablehamsterpets.report.wild_overlays", maxWildOverlays, wildAllowedPalettesCount, overlayPatterns));
+        output.accept(String.format("  |      Potential Breeding Overlay Types .. | x %d (%d Palettes x %d Patterns + 1 blank)", maxBreedingOverlays, basePalettes, overlayPatterns), Component.translatable("command.adorablehamsterpets.report.breeding_overlays", maxBreedingOverlays, basePalettes, overlayPatterns));
+        output.accept(String.format("  |      Potential Eye Color Types ......... | x %d", visualEyeStates), Component.translatable("command.adorablehamsterpets.report.eyes", visualEyeStates));
+        output.accept(String.format("  |      Visually Distinct Wild Variants ... | = %s", formatter.format(wildVisuallyDistinct)), Component.translatable("command.adorablehamsterpets.report.wild_variants", formatter.format(wildVisuallyDistinct)));
+        output.accept("  |        ↑ Filtered: Overlays must...", Component.translatable("command.adorablehamsterpets.report.filters"));
 
         String allowedZonesStr = String.join(", ", Configs.AHP_WORLDGEN.allowedWildOverlayZones);
-        output.accept(String.format("  |          - Be allowed (%s) ← default: neutrals", allowedZonesStr));
+        output.accept(String.format("  |          - Be allowed (%s) ← default: neutrals", allowedZonesStr), Component.translatable("command.adorablehamsterpets.report.allowed", allowedZonesStr));
 
         if (Configs.AHP_WORLDGEN.enforceBrighterOverlays) {
-            output.accept("  |          - Be brighter than base color");
+            output.accept("  |          - Be brighter than base color", Component.translatable("command.adorablehamsterpets.report.brighter"));
         }
         if (Configs.AHP_WORLDGEN.enforceMoreMutedOverlays) {
-            output.accept("  |          - Be less saturated than base color");
+            output.accept("  |          - Be less saturated than base color", Component.translatable("command.adorablehamsterpets.report.muted"));
         }
 
         boolean hasClashRules = !ConfigDataCache.getRestrictedBaseZones().isEmpty() && !ConfigDataCache.getClashingOverlayZones().isEmpty();
         if (hasClashRules) {
             String restrictedStr = String.join(", ", Configs.AHP_WORLDGEN.restrictedBaseZones);
-            output.accept(String.format("  |          - Not clash with the %s color zones", restrictedStr));
+            output.accept(String.format("  |          - Not clash with the %s color zones", restrictedStr), Component.translatable("command.adorablehamsterpets.report.clash", restrictedStr));
         }
 
-        output.accept(String.format("  |      Total Possible After Breeding ..... | = %s", formatter.format(visuallyDistinct)));
-        output.accept(String.format("  |      Number of 3D Color Relationships .. | = %s", formatter.format(connections)));
+        output.accept(String.format("  |      Total Possible After Breeding ..... | = %s", formatter.format(visuallyDistinct)), Component.translatable("command.adorablehamsterpets.report.total", formatter.format(visuallyDistinct)));
+        output.accept(String.format("  |      Number of 3D Color Relationships .. | = %s", formatter.format(connections)), Component.translatable("command.adorablehamsterpets.report.connections", formatter.format(connections)));
 
         // --- Community Textures by Creator and Zone ---
         Map<String, Map<HamsterColorZone, List<String>>> communityTextures = new TreeMap<>();
@@ -353,23 +349,23 @@ public class HamsterPaletteManager {
         }
 
         if (!communityTextures.isEmpty()) {
-            output.accept("  |                                                                                      ");
-            output.accept("  |                                                                                      ");
-            output.accept("  |                   Community Hamster Textures Automatically Sorted into               ");
-            output.accept("  |                   3D Color Space Based on Hue, Saturation & Brightness               ");
-            output.accept("  |                                                                                      ");
+            output.accept("  |                                                                                      ", null);
+            output.accept("  |                                                                                      ", null);
+            output.accept("  |                   Community Hamster Textures Automatically Sorted into               ", Component.translatable("command.adorablehamsterpets.report.community"));
+            output.accept("  |                   3D Color Space Based on Hue, Saturation & Brightness               ", Component.translatable("command.adorablehamsterpets.report.color_space"));
+            output.accept("  |                                                                                      ", null);
 
             for (Map.Entry<String, Map<HamsterColorZone, List<String>>> authorEntry : communityTextures.entrySet()) {
-                output.accept(String.format("  |      > @%s", authorEntry.getKey()));
+                output.accept(String.format("  |      > @%s", authorEntry.getKey()), Component.literal("@" + authorEntry.getKey()));
 
                 for (Map.Entry<HamsterColorZone, List<String>> zoneEntry : authorEntry.getValue().entrySet()) {
-                    output.accept(String.format("  |        [%s Zone] ←-- %s", zoneEntry.getKey().name(), String.join(", ", zoneEntry.getValue())));
+                    output.accept(String.format("  |        [%s Zone] ←-- %s", zoneEntry.getKey().name(), String.join(", ", zoneEntry.getValue())), Component.translatable("command.adorablehamsterpets.report.zone", zoneEntry.getKey().name(), String.join(", ", zoneEntry.getValue())));
                 }
             }
         }
-        output.accept("  |                                                                                      ");
-        output.accept("  |                                                                                      ");
-        output.accept("  |                                                                                      ");
+        output.accept("  |                                                                                      ", null);
+        output.accept("  |                                                                                      ", null);
+        output.accept("  |                                                                                      ", null);
     }
 
     /* ──────────────────────────────────────────────────────────────────────────────

@@ -19,7 +19,7 @@
     "crafted_sliced_cucumber": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "adorablehamsterpets:sliced_cucumber"
+        "recipes": ["adorablehamsterpets:sliced_cucumber"]
       }
     }
   }

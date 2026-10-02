@@ -1,0 +1,8 @@
+{
+  "command": "ahp guidebook_config",
+  "max_uses": -1,
+  "suppress_output": true,
+  "allowed_entries": [
+    "adorablehamsterpets:the_kitchen_drawer/config_heaven"
+  ]
+}

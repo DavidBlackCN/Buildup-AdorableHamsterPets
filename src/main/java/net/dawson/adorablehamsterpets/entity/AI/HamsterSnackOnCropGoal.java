@@ -81,14 +81,8 @@ public class HamsterSnackOnCropGoal extends Goal {
 
         // Exclusions
         if (this.hamster.isOnTheWayToBed()
-                || this.hamster.isOrderedToSit()
-                || this.hamster.isSleeping()
-                || this.hamster.isKnockedOut()
-                || this.hamster.isSulking()
+                || HamsterMovementUtil.shouldNotMove(this.hamster)
                 || this.hamster.isHoldingMouthItem()
-                || this.hamster.isFrozenMovement()
-                || this.hamster.isCelebratingBaby()
-                || this.hamster.isCelebratingDiamond()
         ) {
             return false;
         }
@@ -110,7 +104,7 @@ public class HamsterSnackOnCropGoal extends Goal {
         BlockPos nearest = null;
         double minDistanceSq = Double.MAX_VALUE;
 
-        for (BlockPos pos : BlockPos.withinManhattan(this.hamster.blockPosition(), SEARCH_RADIUS, 2, SEARCH_RADIUS)) {
+        for (BlockPos pos : BlockPos.withinBoxByManhattanDistance(this.hamster.blockPosition(), SEARCH_RADIUS, 2, SEARCH_RADIUS)) {
             BlockState state = this.world.getBlockState(pos);
 
             // evaluate if crop is config-valid and biologically mature
@@ -137,7 +131,7 @@ public class HamsterSnackOnCropGoal extends Goal {
         // Terminate here if finished
         if (this.isFinished) return false;
 
-        if (this.hamster.isOrderedToSit() || this.hamster.isKnockedOut()) return false;
+        if (HamsterMovementUtil.shouldNotMove(this.hamster)) return false;
 
         // If scanning crops or moving to one, ensure it still exists and is mature
         if (this.currentState == State.MOVING_TO_CROP || this.currentState == State.POUNCING_CROP) {

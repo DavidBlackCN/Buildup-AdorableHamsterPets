@@ -16,13 +16,11 @@ import net.dawson.adorablehamsterpets.accessor.PlayerEntityAccessor;
 import net.dawson.adorablehamsterpets.block.ModBlockEntities;
 import net.dawson.adorablehamsterpets.block.ModBlocks;
 import net.dawson.adorablehamsterpets.block.client.HamsterBedRenderer;
-import net.dawson.adorablehamsterpets.client.announcements.AnnouncementHudRenderer;
-import net.dawson.adorablehamsterpets.client.announcements.AnnouncementManager;
 import net.dawson.adorablehamsterpets.client.command.ModClientCommands;
-import net.dawson.adorablehamsterpets.client.event.AHPClientScreenEvents;
-import net.dawson.adorablehamsterpets.client.gui.widgets.AnnouncementIconAnimator;
 import net.dawson.adorablehamsterpets.client.link.RemoteLinkManager;
 import net.dawson.adorablehamsterpets.client.option.ModKeyBindings;
+import net.dawson.adorablehamsterpets.client.sound.DistantSoundManager;
+import net.dawson.adorablehamsterpets.client.sound.HamsterFeverBreathingSoundManager;
 import net.dawson.adorablehamsterpets.client.particle.HamsterBeddingParticle;
 import net.dawson.adorablehamsterpets.client.particle.PixieDustParticleTheme;
 import net.dawson.adorablehamsterpets.client.perk.PlayerPerkManager;
@@ -122,10 +120,6 @@ public class AdorableHamsterPetsClient {
     // --- Performance Mode State ---
     public static boolean isPerformanceModeEnabled = false;
 
-    // --- Announcement System ---
-    private static final AnnouncementHudRenderer announcementHudRenderer = new AnnouncementHudRenderer();
-    private static List<AnnouncementManager.PendingNotification> pendingNotifications = Collections.emptyList();
-    private static int nextRefreshTicks = 6000; // 5 minutes
 
     // --- Tree Heist ---
     private static final Map<Integer, HamsterTreeLoopSoundInstance> activeTreeSounds = new HashMap<>();
@@ -189,10 +183,13 @@ public class AdorableHamsterPetsClient {
         ModPackets.registerS2CPackets();
 
         // --- Announcement System ---
-        AHPClientScreenEvents.register();
 
         // --- Events ---
         ClientTickEvents.END_CLIENT_TICK.register(AdorableHamsterPetsClient::onEndClientTick);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            HamsterFeverBreathingSoundManager.INSTANCE.reset(client);
+            DistantSoundManager.INSTANCE.reset(client);
+        });
 
         // --- Register Client Commands ---
         ClientCommandRegistrationCallback.EVENT.register(ModClientCommands::register);
@@ -290,33 +287,10 @@ public class AdorableHamsterPetsClient {
      * @param client The Minecraft client instance.
      */
     private static void onEndClientTick(Minecraft client) {
+        HamsterFeverBreathingSoundManager.INSTANCE.tick(client);
+        DistantSoundManager.INSTANCE.tick(client);
         // --- 1. Block Jiggle Manager ---
         BlockJiggleManager.INSTANCE.clientTick(client);
-
-        // --- 2. Announcement System Logic ---
-        boolean isGuiOpen = client.screen != null;
-        AnnouncementIconAnimator.INSTANCE.tick(isGuiOpen);
-
-        // Sync Patchouli State (once per session after world load)
-        if (client.level != null && !AnnouncementManager.INSTANCE.isPatchouliStateSynced()) {
-            AnnouncementManager.INSTANCE.syncPatchouliReadState();
-            // Once the sync is successful, also process any deferred read marks from the session
-            if (AnnouncementManager.INSTANCE.isPatchouliStateSynced()) {
-                AnnouncementManager.INSTANCE.processDeferredReadMarks();
-            }
-        }
-
-        if (client.level != null) {
-            // Update the cached list of pending notifications once per tick
-            pendingNotifications = AnnouncementManager.INSTANCE.getPendingNotifications();
-        }
-
-        // Periodic Manifest Refresh
-        if (--nextRefreshTicks <= 0) {
-            nextRefreshTicks = 6000; // Reset timer (5 min)
-            AnnouncementManager.INSTANCE.refreshManifest();
-            AdorableHamsterPets.LOGGER.debug("[AHP Client Tick] Triggered periodic manifest refresh.");
-        }
 
         // --- 3. Input & Game Logic ---
         if (client.player == null || client.level == null) {
@@ -651,7 +625,7 @@ public class AdorableHamsterPetsClient {
         handleDismountKeyPress(client);
 
         // --- 6. Guidebook Warning Logic ---
-        handleGuidebookWarning(client);
+        // Guidebook warnings are deferred with Patchouli.
 
         // --- 7. Tick Particle Manager ---
         if (client.level != null && !client.isPaused()) {
@@ -661,7 +635,7 @@ public class AdorableHamsterPetsClient {
         // --- 8. Deferred Guidebook Effects ---
         if (pendingGuidebookEffects) {
             pendingGuidebookEffectsTimer--;
-            if (client.screen == null) {
+            if (client.gui.screen() == null) {
                 // GUI closed in time, play effects
                 playGuidebookEffects(client);
                 pendingGuidebookEffects = false;
@@ -774,124 +748,15 @@ public class AdorableHamsterPetsClient {
      * Checks if the player has the guidebook. If they don't have it after a configured time,
      * sends a dramatic warning message.
      */
-    private static void handleGuidebookWarning(Minecraft client) {
-        if (client.player == null) return;
 
-        final AhpUiConfig config = AdorableHamsterPets.UI_CONFIG;
-        String username = client.player.getGameProfile().name();
 
-        // Fast exit if globally disabled via secret key ("john_wayne"), or if already seen by this player
-        if (config.playersWhoHaveSeenGuidebookWarning.contains("john_wayne") ||
-                config.playersWhoHaveSeenGuidebookWarning.contains(username)) {
-            return;
-        }
 
-        int warningTime = config.guidebookWarningTimer.get();
 
-        if (clientSessionTimer > warningTime + 145) {
-            clientSessionTimer = 0;
-        }
 
-        clientSessionTimer++;
 
-        // Check 1: 1 second in (20 ticks) - Silent Check
-        // If they spawn with the book (or get it from auto-delivery), mark as seen silently.
-        if (clientSessionTimer == 20) {
-            if (hasGuideBook(client.player)) {
-                markGuidebookWarningSeen(config, username);
-            }
-        }
 
-        // Check 2: Configured time - Warning Part 1
-        if (clientSessionTimer == warningTime) {
-            if (!hasGuideBook(client.player)) {
-                sendWarningPart1(client.player);
-            } else {
-                // If they have the book now, mark as seen and don't proceed to Part 2
-                markGuidebookWarningSeen(config, username);
-            }
-        }
 
-        // Check 3: 5 seconds later - Warning Part 2
-        if (clientSessionTimer == warningTime + 140) {
-            if (!hasGuideBook(client.player)) {
-                sendWarningPart2(client.player);
-            }
-            // Mark as seen regardless to prevent spamming next session
-            markGuidebookWarningSeen(config, username);
-        }
-    }
 
-    private static void markGuidebookWarningSeen(AhpUiConfig config, String username) {
-        if (!config.playersWhoHaveSeenGuidebookWarning.contains(username)) {
-            config.playersWhoHaveSeenGuidebookWarning.add(username);
-            config.save();
-        }
-    }
-
-    private static boolean hasGuideBook(net.minecraft.world.entity.player.Player player) {
-        // Iterate and check item type to ignore NBT/Components
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack.is(ModItems.HAMSTER_GUIDE_BOOK.get())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static void sendWarningPart1(net.minecraft.world.entity.player.Player player) {
-        // 1. Once Only Disclaimer
-        MutableComponent message = Component.literal("\n")
-                .append(Component.translatable("message.adorablehamsterpets.warning.only_once").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
-                .append("\n\n");
-
-        // 2. Header
-        message.append(Component.translatable("message.adorablehamsterpets.warning.header_prefix").withStyle(ChatFormatting.GOLD))
-                .append(Component.translatable("message.adorablehamsterpets.warning.header_title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
-                .append("\n\n");
-
-        // 3. Context
-        // Calculate minutes. Round up to 1 if less than a minute
-        int ticks = AdorableHamsterPets.UI_CONFIG.guidebookWarningTimer.get();
-        int minutes = Math.max(1, ticks / 1200);
-
-        String key = (minutes == 1)
-                ? "message.adorablehamsterpets.warning.context.singular"
-                : "message.adorablehamsterpets.warning.context.plural";
-
-        message.append(Component.translatable(key, minutes).withStyle(ChatFormatting.GRAY));
-
-        player.sendSystemMessage(message);
-        player.playSound(ModSounds.HAMSTER_DING.get(), 1.0f, 0.8f);
-    }
-
-    private static void sendWarningPart2(net.minecraft.world.entity.player.Player player) {
-        // 4. The Oath
-        MutableComponent message = Component.literal("\n")
-                .append(Component.translatable("message.adorablehamsterpets.warning.oath_label").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                .append(" ")
-                .append(Component.translatable("message.adorablehamsterpets.warning.oath_text").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC))
-                .append("\n\n");
-
-        // 5. Action (Clickable Command)
-        message.append(Component.translatable("message.adorablehamsterpets.warning.action_button")
-                .setStyle(Style.EMPTY
-                        .withColor(ChatFormatting.GREEN)
-                        .withBold(true)
-                        .withUnderlined(true)
-                        .withClickEvent(new ClickEvent.RunCommand("/ahp_open_config_screen"))
-                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("message.adorablehamsterpets.warning.action_hover")))
-                )).append("\n\n");
-
-        // 6. Crafting Instructions
-        message.append(Component.translatable("message.adorablehamsterpets.warning.crafting_help").withStyle(ChatFormatting.GRAY));
-
-        player.sendSystemMessage(message);
-
-        // Play a notification sound
-        player.playSound(ModSounds.HAMSTER_DING.get(), 1.0f, 1.0f);
-    }
 
     /**
      * Handles the complex client-side logic for a hamster dismounting from the player's
@@ -1083,9 +948,9 @@ public class AdorableHamsterPetsClient {
 
         // Close config screen only if requested
         if (payload.closeScreen()) {
-            client.setScreen(null);
+            client.gui.setScreen(null);
             playGuidebookEffects(client);
-        } else if (client.screen != null) {
+        } else if (client.gui.screen() != null) {
             // A GUI is open. Defer effects for up to 5 seconds
             pendingGuidebookEffects = true;
             pendingGuidebookEffectsTimer = 100;
@@ -1136,23 +1001,7 @@ public class AdorableHamsterPetsClient {
      * @param payload The packet data containing sound ID, volume, and pitch.
      */
     public static void handlePlayDistantSound(PlayDistantSoundPayload payload) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null) return;
-
-        // Resolve the sound identifier to a SoundEvent
-        SoundEvent sound = SoundEvent.createVariableRangeEvent(payload.soundId());
-
-        // Play the sound at the player's location to ensure audibility
-        client.level.playLocalSound(
-                client.player.getX(),
-                client.player.getY(),
-                client.player.getZ(),
-                sound,
-                SoundSource.NEUTRAL,
-                payload.volume(),
-                payload.pitch(),
-                false // distanceDelay
-        );
+        DistantSoundManager.INSTANCE.handlePlay(Minecraft.getInstance(), payload);
     }
 
     /* ──────────────────────────────────────────────────────────────────────────────
@@ -1173,7 +1022,5 @@ public class AdorableHamsterPetsClient {
      * to access the cached list of pending notifications.
      * @return The current list of pending notifications.
      */
-    public static List<AnnouncementManager.PendingNotification> getPendingNotifications() {
-        return pendingNotifications;
-    }
+
 }

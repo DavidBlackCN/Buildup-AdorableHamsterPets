@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "id": "adorablehamsterpets:sunflower_block",
+    "properties": {
+      "half": "lower",
+      "has_seeds": "true",
+      "lit": "false"
+    }
+  }
+}
