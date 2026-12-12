@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
@@ -43,7 +42,7 @@ public final class DistantSoundUtil {
             return MINIMUM_VOLUME;
         }
 
-        return Mth.clamp((float) (1.0 - distance / audioRange), MINIMUM_VOLUME, MAXIMUM_VOLUME);
+        return Math.clamp((float) (1.0 - distance / audioRange), MINIMUM_VOLUME, MAXIMUM_VOLUME);
     }
 
     /**
@@ -203,7 +202,7 @@ public final class DistantSoundUtil {
             double distance = player.position().distanceTo(sourcePosition);
             float volume = calculateVolumeFalloff(distance, audioRange) * baseVolume;
             if (volume > MINIMUM_VOLUME) {
-                volume = Mth.clamp(volume, MINIMUM_VOLUME, MAXIMUM_VOLUME);
+                volume = Math.clamp(volume, MINIMUM_VOLUME, MAXIMUM_VOLUME);
                 PlayDistantSoundPayload payload = sessionKey.isEmpty()
                         ? PlayDistantSoundPayload.positioned(
                                 sound.location(),

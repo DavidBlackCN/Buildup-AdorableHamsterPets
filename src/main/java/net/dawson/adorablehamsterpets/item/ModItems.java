@@ -4,6 +4,9 @@ import net.dawson.adorablehamsterpets.platform.Platform;
 import net.dawson.adorablehamsterpets.registry.DeferredRegister;
 import net.dawson.adorablehamsterpets.registry.RegistrySupplier;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
+import net.dawson.adorablehamsterpets.ModRegistries;
+import net.dawson.adorablehamsterpets.entity.ModEntities;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.dawson.adorablehamsterpets.block.ModBlocks;
 import net.dawson.adorablehamsterpets.block.custom.WoodVariant;
 import net.dawson.adorablehamsterpets.config.Configs;
@@ -48,7 +51,8 @@ public class ModItems {
             () -> new HamsterGuideBookItem(itemProperties().stacksTo(1)));
 
     public static final RegistrySupplier<Item> HAMSTER_SPAWN_EGG = registerItem("hamster_spawn_egg",
-            () -> new SpawnEggItem(itemProperties().spawnEgg(net.dawson.adorablehamsterpets.entity.ModEntities.HAMSTER.get())));
+            () -> new SpawnEggItem(itemProperties().spawns(ModEntities.HAMSTER.get())
+                    .dispensed(DispenseBehaviorIds.SPAWN_EGG)));
 
     // --- Crops & Food ---
     public static final RegistrySupplier<Item> GREEN_BEAN_SEEDS = registerItem("green_bean_seeds",
@@ -378,7 +382,7 @@ public class ModItems {
             });
 
     public static final RegistrySupplier<Item> HAMSTER_BEDDING = registerItem("hamster_bedding",
-            () -> new HamsterBeddingItem(itemProperties()));
+            () -> new HamsterBeddingItem(itemProperties().dispensed(ModRegistries.HAMSTER_BEDDING_DISPENSE)));
 
     // Hamster Bed
     public static final Map<WoodVariant, RegistrySupplier<Item>> HAMSTER_BED_ITEMS = new EnumMap<>(WoodVariant.class);

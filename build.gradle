@@ -1,5 +1,5 @@
 plugins {
-    id "net.fabricmc.fabric-loom" version "1.17.17"
+    id "net.fabricmc.fabric-loom" version "1.19.7"
 }
 
 version = "${project.mod_version}+${project.minecraft_version}"
@@ -39,7 +39,7 @@ dependencies {
     implementation "maven.modrinth:geckolib:${project.geckolib_version}"
     implementation "maven.modrinth:fzzy-config:${project.fzzy_config_version}"
     runtimeOnly "net.fabricmc:fabric-language-kotlin:${project.fabric_language_kotlin_version}"
-    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.4.20"
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
 
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
@@ -49,9 +49,14 @@ dependencies {
     if (providers.gradleProperty("withTrinkets").isPresent()) {
         runtimeOnly "maven.modrinth:trinkets-updated:${project.trinkets_version}"
     }
-    compileOnly "maven.modrinth:modonomicon:${project.modonomicon_version}"
-    if (providers.gradleProperty("withModonomicon").isPresent()) {
-        runtimeOnly "maven.modrinth:modonomicon:${project.modonomicon_version}"
+    def bookVersion = providers.gradleProperty("withModonomicon").orNull
+    if (bookVersion == null) {
+        compileOnly "maven.modrinth:modonomicon:${project.modonomicon_api_version}"
+    } else {
+        if (bookVersion.isBlank()) {
+            throw new GradleException("Use -PwithModonomicon=<Fabric 26.4 Modrinth version ID>. The 26.3 API is compile-only.")
+        }
+        implementation "maven.modrinth:modonomicon:${bookVersion}"
     }
 
     implementation include("maven.modrinth:placeholder-api:${project.placeholder_api_version}")

@@ -1584,7 +1584,7 @@
   "message.adorablehamsterpets.guidebook_not_loaded": "The guidebook data is not loaded. Install Modonomicon on both the client and server.",
   "message.adorablehamsterpets.guidebook_obtained": "A wealth of hamster knowledge, at your fingertips.",
   "message.adorablehamsterpets.guidebook_obtained_fallback": "Wondering how to tame this tiny wild beast? Check out the Hamster Tips guidebook.",
-  "message.adorablehamsterpets.guidebook_unavailable": "Install Modonomicon 2.15.0 or later for Minecraft 26.3 to use this guidebook.",
+  "message.adorablehamsterpets.guidebook_unavailable": "This guidebook requires a Fabric version of Modonomicon compatible with Minecraft 26.4.",
   "message.adorablehamsterpets.hide_and_seek_game_start.1": "Your hamster has vanished. Time for Hide and Seek.",
   "message.adorablehamsterpets.hide_and_seek_game_start.2": "A sudden rustle. Your rodent is nowhere to be seen.",
   "message.adorablehamsterpets.hide_and_seek_game_start.3": "Your tiny fluffball has engaged stealth mode. Good luck.",

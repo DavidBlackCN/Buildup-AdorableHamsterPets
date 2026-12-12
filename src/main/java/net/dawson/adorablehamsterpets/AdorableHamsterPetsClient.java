@@ -4,9 +4,13 @@ import net.dawson.adorablehamsterpets.networking.NetworkManager;
 import net.dawson.adorablehamsterpets.platform.Platform;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.core.WritableRegistry;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
@@ -185,6 +189,7 @@ public class AdorableHamsterPetsClient {
         // --- Announcement System ---
 
         // --- Events ---
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> HamsterTextureUtil.clearCaches());
         ClientTickEvents.END_CLIENT_TICK.register(AdorableHamsterPetsClient::onEndClientTick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             HamsterFeverBreathingSoundManager.INSTANCE.reset(client);
@@ -264,7 +269,9 @@ public class AdorableHamsterPetsClient {
      * Registers the Block Entity Renderers.
      */
     public static void initBlockEntityRenderers() {
-        BlockEntityRendererRegistry.register(ModBlockEntities.HAMSTER_BED_BLOCK_ENTITY.get(), HamsterBedRenderer::new);
+        BlockEntityRenderers.register(
+                (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                ModBlockEntities.HAMSTER_BED_BLOCK_ENTITY.get(), HamsterBedRenderer::new);
     }
 
     /**
@@ -272,7 +279,9 @@ public class AdorableHamsterPetsClient {
      * Separated for cross-loader compatibility.
      */
     public static void initScreenHandlers() {
-        MenuScreens.register(ModScreenHandlers.HAMSTER_INVENTORY_SCREEN_HANDLER.get(), HamsterInventoryScreen::new);
+        MenuScreens.register(
+                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+                ModScreenHandlers.HAMSTER_INVENTORY_SCREEN_HANDLER.get(), HamsterInventoryScreen::new);
     }
 
     /* ──────────────────────────────────────────────────────────────────────────────
@@ -693,7 +702,7 @@ public class AdorableHamsterPetsClient {
                             .rotateY(-player.yHeadRot * Mth.DEG_TO_RAD)
                             .rotateX(player.getXRot() * Mth.DEG_TO_RAD);
 
-                    PixieDustParticleTheme theme = PixieDustParticleTheme.values()[Mth.clamp(themeOrdinal, 0, PixieDustParticleTheme.values().length - 1)];
+                    PixieDustParticleTheme theme = PixieDustParticleTheme.values()[Math.clamp(themeOrdinal, 0, PixieDustParticleTheme.values().length - 1)];
                     SimpleParticleType particleType = ModParticles.PIXIE_DUST.get(theme).get();
 
                     // Add distance between the eyes and the neck to config offset
@@ -971,7 +980,7 @@ public class AdorableHamsterPetsClient {
         // Feedback
         player.sendOverlayMessage(Component.translatable("message.adorablehamsterpets.guidebook_obtained").withStyle(ChatFormatting.GOLD));
         client.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.5f, 1.2f, false);
-        client.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.7f, 1.5f, false);
+        client.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.PLAYERS, 0.7f, 1.5f, false);
 
         ParticleEffectsUtil.spawnParticlesOnEntity(
                 player,

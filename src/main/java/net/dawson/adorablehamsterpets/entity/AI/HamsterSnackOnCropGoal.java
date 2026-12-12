@@ -218,8 +218,8 @@ public class HamsterSnackOnCropGoal extends Goal {
                     HamsterHarvestUtil.harvestAndReplant((ServerLevel) this.world, this.targetCrop, state);
 
                     // Sound feedback
-                    this.world.playSound(null, this.targetCrop, ModSounds.getDynamicBlockSound(state), SoundSource.BLOCKS, 1.0f, 1.0f);
-                    this.world.playSound(null, this.targetCrop, SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.BLOCKS, 1.2f, 1.2f);
+                    this.world.playSound(null, this.targetCrop, ModSounds.getDynamicBlockSound(this.world, state), SoundSource.BLOCKS, 1.0f, 1.0f);
+                    this.world.playSound(null, this.targetCrop, SoundEvents.AZALEA_LEAVES.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.2f, 1.2f);
 
                     if (!this.world.isClientSide()) {
                         ParticleEffectsUtil.spawnParticles(

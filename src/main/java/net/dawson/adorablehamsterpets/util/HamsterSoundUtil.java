@@ -7,7 +7,7 @@ import net.dawson.adorablehamsterpets.entity.custom.HamsterEntity;
 import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 /**
  * Selects hamster vocalizations and server-side fallback footsteps.
@@ -86,12 +86,12 @@ public final class HamsterSoundUtil {
         }
 
         try {
-            SoundType group = state.getSoundType();
+            BlockSoundSet group = state.getSounds(hamster.level());
             float volume =
                     state.is(Blocks.GRAVEL)
                             ? DEFAULT_FOOTSTEP_VOLUME * GRAVEL_VOLUME_MODIFIER
                             : DEFAULT_FOOTSTEP_VOLUME;
-            hamster.playSound(group.getStepSound(), volume, group.getPitch() * 1.5F);
+            group.stepSound().ifPresent(sound -> hamster.playSound(sound, volume, group.pitch() * 1.5F));
         } catch (Exception ex) {
             AdorableHamsterPets.LOGGER.warn("Error playing fallback step sound", ex);
         }

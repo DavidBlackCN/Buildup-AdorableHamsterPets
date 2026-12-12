@@ -35,6 +35,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -357,7 +358,7 @@ public final class HamsterInteractionUtil {
                     player.setItemInHand(hand, newStack);
 
                     // Feedback
-                    hamster.level().playSound(null, hamster.blockPosition(), SoundEvents.BAMBOO_WOOD_PLACE, SoundSource.PLAYERS, 1.0f, 1.2f);
+                    hamster.level().playSound(null, hamster.blockPosition(), SoundEvents.BAMBOO_WOOD.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 1.0f, 1.2f);
                     ParticleEffectsUtil.spawnParticles(hamster.level(), new Vec3(hamster.getX(), hamster.getY(0.5), hamster.getZ()), ParticleTypes.HAPPY_VILLAGER, 10, new Vec3(0.5, 0.5, 0.5), 0.0);
                     player.sendOverlayMessage(Component.translatable("message.adorablehamsterpets.bed_linked", hamster.getName()));
 
@@ -420,7 +421,10 @@ public final class HamsterInteractionUtil {
                     hamster.setSulking(false);
                     hamster.setSitting(false, true);
                     SoundEvent affectionSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_AFFECTION_SOUNDS, hamster.getRandom());
-                    world.playSound(null, hamster.blockPosition(), affectionSound != null ? affectionSound : SoundEvents.CHICKEN_STEP.value(), SoundSource.NEUTRAL, affectionSound != null ? 1.0f : 0.5f, affectionSound != null ? hamster.getVoicePitch() : 1.5f);
+                    SoundEvent sound = affectionSound != null ? affectionSound
+                            : SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC)
+                                    .adultSounds().stepSound().orElseThrow().value();
+                    world.playSound(null, hamster.blockPosition(), sound, SoundSource.NEUTRAL, affectionSound != null ? 1.0f : 0.5f, affectionSound != null ? hamster.getVoicePitch() : 1.5f);
                 }
             }
             return InteractionResult.SUCCESS;
@@ -472,7 +476,7 @@ public final class HamsterInteractionUtil {
                     int nextPos = (currentPos % 3) + 1;
                     hamster.getEntityData().set(HamsterEntity.FLOWER_POS, nextPos);
 
-                    hamster.level().playSound(null, hamster.blockPosition(), SoundEvents.PINK_PETALS_PLACE, SoundSource.PLAYERS, 0.7f, 1.0f + hamster.getRandom().nextFloat() * 0.2f);
+                    hamster.level().playSound(null, hamster.blockPosition(), SoundEvents.PINK_PETALS.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 0.7f, 1.0f + hamster.getRandom().nextFloat() * 0.2f);
                     ParticleEffectsUtil.spawnParticles(hamster.level(), new Vec3(hamster.getX(), hamster.getY() + hamster.getBbHeight() * 0.75, hamster.getZ()), ParticleTypes.FALLING_SPORE_BLOSSOM, 7, new Vec3(hamster.getBbWidth() / 2.0, hamster.getBbHeight() / 2.0, hamster.getBbWidth() / 2.0), 0.0);
                 } else {
                     ItemStack toEquip = stack.split(1);

@@ -4,6 +4,8 @@ import com.geckolib.loading.definition.animation.ActorAnimations;
 import com.geckolib.loading.math.MathParser;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.loader.api.FabricLoader;
+import net.dawson.adorablehamsterpets.command.ModCommands;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
@@ -41,6 +43,8 @@ public final class ModResourceValidationProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         return registries.thenAccept(lookup -> {
             validatePersistentFeatures();
+            // 26.4 converts both the parse and suggestion trees at world load.
+            new Commands(dispatcher -> ModCommands.register(dispatcher, Commands.createValidationContext(), Commands.CommandSelection.ALL));
             var repository = ServerPacksSource.createVanillaTrustedRepository();
             repository.reload();
             repository.setSelected(List.of("vanilla", "fabric"));

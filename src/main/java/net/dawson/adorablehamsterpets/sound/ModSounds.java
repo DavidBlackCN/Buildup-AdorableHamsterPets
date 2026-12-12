@@ -6,6 +6,7 @@ import net.dawson.adorablehamsterpets.registry.DeferredRegister;
 import net.dawson.adorablehamsterpets.registry.RegistrySupplier;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
 import net.dawson.adorablehamsterpets.mixin.accessor.LivingEntityInvoker;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
@@ -378,7 +380,7 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
      */
     public static SoundEvent getDynamicItemSound(ItemStack stack) {
         if (stack.isEmpty()) {
-            return SoundEvents.WOOL_PLACE; // Fallback for safety
+            return SoundEvents.WOOL.placeSound().orElseThrow().value(); // Fallback for safety
         }
         Item item = stack.getItem();
         String translationKey = item.getDescriptionId();
@@ -420,12 +422,12 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
         }
         for (String keyword : stoneKeywords) {
             if (translationKey.contains(keyword)) {
-                return SoundEvents.STONE_PLACE; // "Scuff" (for stony items)
+                return SoundEvents.STONE.placeSound().orElseThrow().value(); // "Scuff" (for stony items)
             }
         }
         for (String keyword : woodKeywords) {
             if (translationKey.contains(keyword)) {
-                return SoundEvents.WOOD_PLACE; // "Thud" (for wooden items)
+                return SoundEvents.WOOD.placeSound().orElseThrow().value(); // "Thud" (for wooden items)
             }
         }
         for (String keyword : squishKeywords) {
@@ -438,7 +440,7 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
         }
 
         // --- Fallback ---
-        return SoundEvents.WOOL_PLACE; // "Fump" (for generic/soft items)
+        return SoundEvents.WOOL.placeSound().orElseThrow().value(); // "Fump" (for generic/soft items)
     }
 
     /**
@@ -474,11 +476,11 @@ public record TimedSound(RegistrySupplier<SoundEvent> sound, double durationSeco
     /**
      * Extracts the native fall sound of the impacted block state.
      */
-    public static SoundEvent getDynamicBlockSound(BlockState state) {
+    public static SoundEvent getDynamicBlockSound(LevelReader level, BlockState state) {
         if (state == null || state.isAir()) {
             return SoundEvents.GENERIC_SMALL_FALL;
         }
-        return state.getSoundType().getFallSound();
+        return state.getSounds(level).fallSound().map(Holder::value).orElse(SoundEvents.GENERIC_SMALL_FALL);
     }
 
     /**

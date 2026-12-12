@@ -104,7 +104,7 @@ public class HamsterBlockHiderEntity extends HamsterAbstractHiddenEntity {
 
             // Visuals & Audio
             BlockState state = serverWorld.getBlockState(this.anchorPos);
-            SoundEvent dynamicSound = ModSounds.getDynamicBlockSound(state);
+            SoundEvent dynamicSound = ModSounds.getDynamicBlockSound(serverWorld, state);
             serverWorld.playSound(null, this.anchorPos, dynamicSound, SoundSource.NEUTRAL, 1.8F, 1.2F);
             BlockPos popPos = this.anchorPos;
             newHamster.scheduleTask(serverWorld.getGameTime() + 4, "hide_and_seek_pop", () -> { // 4 tick delay for pop sound
@@ -244,7 +244,7 @@ public class HamsterBlockHiderEntity extends HamsterAbstractHiddenEntity {
 
             if (this.anchorPos != null) {
                 BlockState state = this.level().getBlockState(this.anchorPos);
-                SoundEvent sound = ModSounds.getDynamicBlockSound(state);
+                SoundEvent sound = ModSounds.getDynamicBlockSound(this.level(), state);
 
                 MinigameUtil.executePeriodicBlockLocationHint(
                         this,

@@ -1,5 +1,6 @@
 package net.dawson.adorablehamsterpets;
 
+import com.mojang.serialization.MapCodec;
 import net.dawson.adorablehamsterpets.networking.NetworkManager;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.minecraft.core.component.DataComponents;
@@ -19,7 +20,9 @@ import net.dawson.adorablehamsterpets.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -58,40 +61,48 @@ public class ModRegistries {
                 context.modify(item, builder -> builder.set(DataComponents.COMPOSTABLE, new Compostable(key))));
     }
 
-    /**
-     * Registers items with the vanilla dispenser.
-     * This is called directly during the common setup phase.
-     */
+    public static final ResourceKey<List<DispenseBehavior>> HAMSTER_BEDDING_DISPENSE = ResourceKey.create(
+            Registries.DISPENSE_BEHAVIOR, Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "hamster_bedding"));
+
     public static void registerDispenserBehaviors() {
-        DispenserBlock.registerBehavior(ModItems.HAMSTER_BEDDING.get(), new OptionalDispenseItemBehavior() {
-            @Override
-            protected ItemStack execute(BlockSource pointer, ItemStack stack) {
-                ServerLevel world = pointer.level();
-                Direction direction = pointer.state().getValue(DispenserBlock.FACING);
-                BlockPos pos = pointer.pos();
+        Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, HAMSTER_BEDDING_DISPENSE.identifier(),
+                BeddingDispenseBehavior.CODEC);
+    }
 
-                // Find players in range to send packet and trigger advancement
-                List<ServerPlayer> nearbyPlayers = world.getPlayers(p -> p.distanceToSqr(Vec3.atCenterOf(pos)) < 64 * 64);
+    private static final class BeddingDispenseBehavior implements DispenseBehavior {
+        static final MapCodec<BeddingDispenseBehavior> CODEC = MapCodec.unit(new BeddingDispenseBehavior());
 
-                // Send custom packet with the default OAK variant
-                NetworkManager.sendToPlayers(nearbyPlayers, new SpawnBeddingParticlesPayload(pos, direction, WoodVariant.OAK));
+        @Override
+        public MapCodec<BeddingDispenseBehavior> codec() {
+            return CODEC;
+        }
 
-                // Trigger advancement for each nearby player
-                for (ServerPlayer player : nearbyPlayers) {
-                    ModCriteria.DISPENSED_HAMSTER_BEDDING.get().trigger(player);
-                }
+        @Override
+        public DispenseResult execute(BlockSource pointer, ItemStack stack) {
+            ServerLevel world = pointer.level();
+            Direction direction = pointer.state().getValue(DispenserBlock.FACING);
+            BlockPos pos = pointer.pos();
 
-                // Play leaf sound on server
-                SoundEvent rustleSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_BED_LEAVES_RUSTLE_SOUNDS, world.getRandom());
-                if (rustleSound != null) {
-                    world.playSound(null, pos, rustleSound, SoundSource.BLOCKS, 0.15f, 1.2f);
-                }
+            // Find players in range to send packet and trigger advancement
+            List<ServerPlayer> nearbyPlayers = world.getPlayers(p -> p.distanceToSqr(Vec3.atCenterOf(pos)) < 64 * 64);
 
-                stack.shrink(1);
-                this.setSuccess(true);
-                return stack;
+            // Send custom packet with the default OAK variant
+            NetworkManager.sendToPlayers(nearbyPlayers, new SpawnBeddingParticlesPayload(pos, direction, WoodVariant.OAK));
+
+            // Trigger advancement for each nearby player
+            for (ServerPlayer player : nearbyPlayers) {
+                ModCriteria.DISPENSED_HAMSTER_BEDDING.get().trigger(player);
             }
-        });
+
+            // Play leaf sound on server
+            SoundEvent rustleSound = ModSounds.getRandomSoundFrom(ModSounds.HAMSTER_BED_LEAVES_RUSTLE_SOUNDS, world.getRandom());
+            if (rustleSound != null) {
+                world.playSound(null, pos, rustleSound, SoundSource.BLOCKS, 0.15f, 1.2f);
+            }
+
+            stack.shrink(1);
+            return DispenseResult.success(stack);
+        }
     }
 
     /**

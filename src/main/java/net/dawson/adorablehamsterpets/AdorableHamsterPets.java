@@ -71,6 +71,7 @@ public class AdorableHamsterPets {
 		ModDataComponentTypes.registerDataComponentTypes();
 		ModSounds.register();
 		ModBlocks.register();
+		ModRegistries.registerDispenserBehaviors();
 		ModItems.register();
 		ModItemGroups.register();
 		ModScreenHandlers.register();
@@ -95,7 +96,6 @@ public class AdorableHamsterPets {
 			// --- Config-Dependent Systems ---
 			HamsterPaletteManager.init();
 			ModRegistries.registerCompostables();
-			ModRegistries.registerDispenserBehaviors();
 			ModRegistries.registerFuels();
             net.dawson.adorablehamsterpets.util.AcornRingUtil.init();
 			ModLootTableModifiers.init();

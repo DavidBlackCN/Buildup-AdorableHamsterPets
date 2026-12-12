@@ -129,7 +129,7 @@ public final class IndoorOutdoorDetector {
                 + WEIGHT_ROOF_CLEARANCE * roofClearanceScore
                 + WEIGHT_SKYLIGHT * skylightScore;
 
-        return Mth.clamp(score, 0f, 1f);
+        return Math.clamp(score, 0f, 1f);
     }
 
     /** More open directions result in a score closer to 1.0. */
@@ -184,14 +184,14 @@ public final class IndoorOutdoorDetector {
             }
             clearance++; // The number of clear blocks above
         }
-        return Mth.clamp(clearance / (float) ROOF_CLEARANCE_VERTICAL_SEARCH_RANGE_BLOCKS, 0f, 1f);
+        return Math.clamp(clearance / (float) ROOF_CLEARANCE_VERTICAL_SEARCH_RANGE_BLOCKS, 0f, 1f);
     }
 
     /** Skylight scaled to [0,1], but clamped to zero if a blocking or glass block is found above. */
     private static float skylightFactorCorrected(ClientLevel world, BlockPos pos) {
         if (!columnToSkyIsClear(world, pos, SKYLIGHT_CLEAR_COLUMN_MAX_STEPS)) return 0.0f;
         int sky = world.getBrightness(LightLayer.SKY, pos);
-        return Mth.clamp(sky / 15.0f, 0f, 1f);
+        return Math.clamp(sky / 15.0f, 0f, 1f);
     }
 
     // --- Block Property Checks ---

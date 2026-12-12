@@ -15,8 +15,6 @@ import net.dawson.adorablehamsterpets.item.ModItems;
 import net.dawson.adorablehamsterpets.item.custom.HamsterArmorItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,7 +45,7 @@ public class HamsterTextureUtil {
      *        Constants
      * ────────────────────────────────────────────────────────────────────────────*/
 
-    private static final Map<String, Identifier> CACHED_TEXTURES = new ConcurrentHashMap<>();
+    private static final Map<String, HamsterPBRTexture> CACHED_TEXTURES = new ConcurrentHashMap<>();
     private static final Map<String, int[]> TRIM_PALETTE_CACHE = new ConcurrentHashMap<>();
     private static final String[] FLOWER_TEXTURE_NAMES = {
             "overlay_allium_peony",
@@ -75,27 +73,15 @@ public class HamsterTextureUtil {
      * ────────────────────────────────────────────────────────────────────────────*/
 
     /**
-     * Dumps the generated NativeImages to disk before they are registered.
+     * Dumps the generated NativeImages retained by the cache.
      */
     public static void dumpAllCachedTextures(Player player) {
-        TextureManager tm = Minecraft.getInstance().getTextureManager();
         int count = 0;
 
-        for (Map.Entry<String, Identifier> entry : CACHED_TEXTURES.entrySet()) {
-            String cacheKey = entry.getKey();
-            Identifier id = entry.getValue();
-            AbstractTexture texture = tm.getTexture(id);
-
-            if (texture instanceof HamsterPBRTexture pbrTexture) {
-                NativeImage base = pbrTexture.getPixels();
-                NativeImage normal = pbrTexture.getNormalTexture().getPixels();
-                NativeImage specular = pbrTexture.getSpecularTexture().getPixels();
-
-                if (base != null && normal != null && specular != null) {
-                    dumpDebugTextures(cacheKey, base, specular, normal);
-                    count++;
-                }
-            }
+        for (Map.Entry<String, HamsterPBRTexture> entry : CACHED_TEXTURES.entrySet()) {
+            HamsterPBRTexture texture = entry.getValue();
+            dumpDebugTextures(entry.getKey(), texture.base().pixels(), texture.specular().pixels(), texture.normal().pixels());
+            count++;
         }
 
         // Output clickable path to player chat
@@ -106,15 +92,13 @@ public class HamsterTextureUtil {
     }
 
     /**
-     * Clears in-memory dynamic textures and explicitly destroys their OpenGL bindings
+     * Clears in-memory dynamic textures and explicitly releases their GPU resources
      * to prevent VRAM memory leaks during resource reloads or rapid config changes.
      */
     public static void clearCaches() {
         TextureManager tm = Minecraft.getInstance().getTextureManager();
-        for (Identifier id : CACHED_TEXTURES.values()) {
-            tm.release(id);
-            tm.release(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_s"));
-            tm.release(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_n"));
+        for (HamsterPBRTexture texture : CACHED_TEXTURES.values()) {
+            texture.release(tm);
         }
         CACHED_TEXTURES.clear();
         TRIM_PALETTE_CACHE.clear();
@@ -186,9 +170,9 @@ public class HamsterTextureUtil {
                 Configs.AHP_MAIN.enableArmorPbr.get(),
                 Configs.AHP_MAIN.emissiveArmorTrims.get());
 
-        Identifier cachedId = CACHED_TEXTURES.get(cacheKey);
-        if (cachedId != null) {
-            return cachedId;
+        HamsterPBRTexture cached = CACHED_TEXTURES.get(cacheKey);
+        if (cached != null) {
+            return cached.base().id();
         }
 
         Identifier dynamicId = Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, cacheKey);
@@ -391,19 +375,9 @@ public class HamsterTextureUtil {
             }
 
             // --- 10. Register Textures ---
-            // Register PBR Maps
-            Identifier specularId = Identifier.fromNamespaceAndPath(dynamicId.getNamespace(), dynamicId.getPath() + "_s");
-            DynamicTexture specularTexture = new DynamicTexture(() -> dynamicId + "_specular", specularImg);
-            Minecraft.getInstance().getTextureManager().register(specularId, specularTexture);
-
-            Identifier normalId = Identifier.fromNamespaceAndPath(dynamicId.getNamespace(), dynamicId.getPath() + "_n");
-            DynamicTexture normalTexture = new DynamicTexture(() -> dynamicId + "_normal", normalImg);
-            Minecraft.getInstance().getTextureManager().register(normalId, normalTexture);
-
-            // Create custom base texture wrapper and register
-            HamsterPBRTexture baseTexture = new HamsterPBRTexture(composite, normalTexture, specularTexture);
-            Minecraft.getInstance().getTextureManager().register(dynamicId, baseTexture);
-            CACHED_TEXTURES.put(cacheKey, dynamicId);
+            HamsterPBRTexture texture = new HamsterPBRTexture(dynamicId, composite, normalImg, specularImg);
+            texture.register(Minecraft.getInstance().getTextureManager());
+            CACHED_TEXTURES.put(cacheKey, texture);
 
             return dynamicId;
 

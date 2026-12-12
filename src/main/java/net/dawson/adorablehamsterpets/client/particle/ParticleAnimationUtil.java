@@ -27,8 +27,8 @@ final class ParticleAnimationUtil {
      * ────────────────────────────────────────────────────────────────────────────*/
 
     static float growInScale(int age) {
-        float progress = Mth.clamp(age / (float) SPAWN_ANIMATION_TICKS, 0.0F, 1.0F);
-        float minimumStartScale = Mth.clamp(MIN_START_SCALE, 0.0F, 1.0F);
+        float progress = Math.clamp(age / (float) SPAWN_ANIMATION_TICKS, 0.0F, 1.0F);
+        float minimumStartScale = Math.clamp(MIN_START_SCALE, 0.0F, 1.0F);
         if (progress <= 0.0F) {
             return minimumStartScale;
         }
@@ -40,7 +40,7 @@ final class ParticleAnimationUtil {
         float easedProgress = exponentialEaseInOut(progress);
 
         // Small damped overshoot near end
-        float settleProgress = Mth.clamp(
+        float settleProgress = Math.clamp(
                 (progress - SETTLE_START) / SETTLE_SPAN,
                 0.0F,
                 1.0F);
@@ -53,13 +53,13 @@ final class ParticleAnimationUtil {
 
     static float interpolateScale(float previousScale, float currentScale, float tickDelta) {
         // Render between the previous and current tick samples
-        float clampedTickDelta = Mth.clamp(tickDelta, 0.0F, 1.0F);
+        float clampedTickDelta = Math.clamp(tickDelta, 0.0F, 1.0F);
         return Mth.lerp(clampedTickDelta, previousScale, currentScale);
     }
 
     static float fadeInOpacity(int age) {
         // Invisible at age zero, full opacity at 5 ticks
-        return Mth.clamp(age / (float) FADE_IN_TICKS, 0.0F, 1.0F);
+        return Math.clamp(age / (float) FADE_IN_TICKS, 0.0F, 1.0F);
     }
 
     private static float exponentialEaseInOut(float progress) {

@@ -265,7 +265,7 @@ public class HamsterHideAndSeekGoal extends Goal {
                                     0.0
                             );
 
-                            SoundEvent sound = ModSounds.getDynamicBlockSound(state);
+                            SoundEvent sound = ModSounds.getDynamicBlockSound(serverWorld, state);
                             serverWorld.playSound(null, this.targetBlock, sound, SoundSource.NEUTRAL, 1.0F, 0.8F);
                         }
                     }

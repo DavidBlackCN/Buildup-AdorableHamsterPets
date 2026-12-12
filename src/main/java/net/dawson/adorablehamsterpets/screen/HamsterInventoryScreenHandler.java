@@ -79,7 +79,7 @@ public class HamsterInventoryScreenHandler extends AbstractContainerMenu {
         this.addSlot(new HamsterSlot(this.inventory, 2, 62, 95));
 
         // Visual Gap Slot (Dummy)
-        this.addSlot(new Slot(new SimpleContainer(1), 0, 80, 95) {
+        this.addSlot(new Slot(new SimpleContainer(1), 0, 80, 95, Slot.Section.CONTAINER) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player playerEntity) { return false; }
             @Override public boolean isActive() { return false; }
@@ -92,7 +92,7 @@ public class HamsterInventoryScreenHandler extends AbstractContainerMenu {
 
         // --- 2. Equipment Slots (6-7) ---
         // Bling Slot (Index 6)
-        this.addSlot(new Slot(this.inventory, BLING_SLOT_INDEX, 82, 44) {
+        this.addSlot(new Slot(this.inventory, BLING_SLOT_INDEX, 82, 44, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItems.ACORN_HAT.get()) || stack.is(Items.PINK_PETALS);
@@ -102,7 +102,7 @@ public class HamsterInventoryScreenHandler extends AbstractContainerMenu {
         });
 
         // Armor Slot (Index 7)
-        this.addSlot(new Slot(this.inventory, ARMOR_SLOT_INDEX, 134, 44) {
+        this.addSlot(new Slot(this.inventory, ARMOR_SLOT_INDEX, 134, 44, Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof HamsterArmorItem;
@@ -114,11 +114,11 @@ public class HamsterInventoryScreenHandler extends AbstractContainerMenu {
         // --- 3. Player Inventory & Hotbar ---
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 140 + i * 18));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 140 + i * 18, Slot.Section.INVENTORY));
             }
         }
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 198));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 198, Slot.Section.HOTBAR));
         }
     }
 

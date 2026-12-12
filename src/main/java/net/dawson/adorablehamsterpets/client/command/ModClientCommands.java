@@ -18,7 +18,7 @@ public class ModClientCommands {
         dispatcher.register(ClientCommands.literal("ahp_print_currently_rendered_hamster_textures_to_disc")
                 .executes(context -> {
                     Minecraft.getInstance().getSoundManager().play(
-                            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
+                            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
                     );
 
                     HamsterTextureUtil.dumpAllCachedTextures(Minecraft.getInstance().player);
@@ -30,7 +30,7 @@ public class ModClientCommands {
                 .executes(context -> {
 
                     Minecraft.getInstance().getSoundManager().play(
-                            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
+                            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
                     );
 
                     // Root config screen
@@ -46,7 +46,7 @@ public class ModClientCommands {
                     Configs.AHP_UI.save();
 
                     Minecraft.getInstance().getSoundManager().play(
-                            SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 1.5F)
+                            SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 1.5F, 0.25F)
                     );
 
                     if (Minecraft.getInstance().player != null) {

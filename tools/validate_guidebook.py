@@ -1,6 +1,6 @@
 """Validate authored guidebook references and all translated navigation links.
 
-Run in addition to Gradle runDatagen -PwithModonomicon, which checks actual codecs.
+With a compatible Fabric build, runDatagen -PwithModonomicon=<version ID> also checks the book codecs.
 """
 import json
 import re

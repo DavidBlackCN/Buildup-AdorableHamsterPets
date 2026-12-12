@@ -39,7 +39,7 @@ public final class AcornFluteNoteParticle extends SingleQuadParticle {
 
     static float initialSpeed(float randomSample) {
         return INITIAL_SPEED
-                + Mth.clamp(randomSample, 0.0F, 1.0F) * INITIAL_SPEED_VARIANCE;
+                + Math.clamp(randomSample, 0.0F, 1.0F) * INITIAL_SPEED_VARIANCE;
     }
 
     static float opacity(int age, int lifetime) {
@@ -50,7 +50,7 @@ public final class AcornFluteNoteParticle extends SingleQuadParticle {
         float fadeStart = lifetime * 0.9F;
         float fadeOut = age < fadeStart
                 ? 1.0F
-                : Mth.clamp(
+                : Math.clamp(
                         (lifetime - age) / (lifetime - fadeStart),
                         0.0F,
                         1.0F);
@@ -58,7 +58,7 @@ public final class AcornFluteNoteParticle extends SingleQuadParticle {
     }
 
     static float rotationSpeed(float signedRandomSample) {
-        float sample = Mth.clamp(signedRandomSample, -1.0F, 1.0F);
+        float sample = Math.clamp(signedRandomSample, -1.0F, 1.0F);
         float magnitude = ROTATION_SPEED_MIN
                 + Math.abs(sample) * (ROTATION_SPEED_MAX - ROTATION_SPEED_MIN);
         return sample < 0.0F ? -magnitude : magnitude;
@@ -111,7 +111,7 @@ public final class AcornFluteNoteParticle extends SingleQuadParticle {
     private Vec3 createConeDirection(float lookYaw, float lookPitch) {
         float minimumPitch = (float) Math.toRadians(CONE_VERTICAL_MIN_DEGREES);
         float maximumPitch = (float) Math.toRadians(CONE_VERTICAL_MAX_DEGREES);
-        float clampedPitch = Mth.clamp(lookPitch, minimumPitch, maximumPitch);
+        float clampedPitch = Math.clamp(lookPitch, minimumPitch, maximumPitch);
         float cosPitch = Mth.cos(clampedPitch);
         Vec3 centerDirection = new Vec3(
                 Mth.cos(lookYaw) * cosPitch,

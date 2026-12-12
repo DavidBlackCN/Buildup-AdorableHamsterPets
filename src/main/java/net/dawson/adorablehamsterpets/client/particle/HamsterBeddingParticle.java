@@ -327,7 +327,7 @@ public class HamsterBeddingParticle extends SingleQuadParticle {
 
     /** A smoothing function (ease-in, ease-out) for gust strength envelopes. */
     private static float smooth01(float x) {
-        x = Mth.clamp(x, 0f, 1f);
+        x = Math.clamp(x, 0f, 1f);
         return x * x * (3f - 2f * x);
     }
 

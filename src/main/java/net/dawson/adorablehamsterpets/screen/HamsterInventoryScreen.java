@@ -12,15 +12,15 @@ import net.dawson.adorablehamsterpets.util.HamsterInventoryUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
@@ -35,6 +35,7 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
      *        Constants
      * ────────────────────────────────────────────────────────────────────────────*/
 
+    private static final int LABEL_COLOR = 0xFF404040;
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "textures/gui/hamster_inventory_gui.png");
     private static final Identifier PENCIL_ICON = Identifier.fromNamespaceAndPath(AdorableHamsterPets.MOD_ID, "textures/gui/pencil_icon_ui.png");
 
@@ -182,15 +183,16 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
      * ────────────────────────────────────────────────────────────────────────────*/
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        int x = (this.width - this.imageWidth) / 2;
-        int y = (this.height - this.imageHeight) / 2;
-        context.blit(TEXTURE, x, y, this.imageWidth, this.imageHeight, 0.0F, 1.0F, 0.0F, 1.0F);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
+        context.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
 
         // --- Draw Hamster Entity ---
         int boxX = this.leftPos + 8;
@@ -204,7 +206,7 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
             // Flag renderer to hide nameplate during this specific draw call
             HamsterRenderer.IS_RENDERING_IN_GUI.set(true);
             try {
-                InventoryScreen.extractEntityInInventoryFollowsMouse(
+                EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                         context,
                         boxX,
                         boxY,
@@ -212,8 +214,6 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
                         boxY + boxHeight,
                         size,
                         0.0625F,
-                        (float)mouseX,
-                        (float)mouseY,
                         hamster
                 );
             } finally {
@@ -230,19 +230,18 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor context) {
         // Only draw standard static title if custom dynamic renaming is disabled
         if (!Configs.AHP_MAIN.enableGuiRenaming) {
-            context.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
+            context.text(this.font, this.title, this.titleLabelX, this.titleLabelY, LABEL_COLOR, false);
         }
 
-        context.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
+        context.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, LABEL_COLOR, false);
 
-        int labelColor = 4210752;
-        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_left_cheek_title"), 52, 80, labelColor);
-        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_right_cheek_title"), 124, 80, labelColor);
-        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_bling_title"), 90, 29, labelColor);
-        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_armor_title"), 142, 29, labelColor);
+        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_left_cheek_title"), 52, 80, LABEL_COLOR);
+        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_right_cheek_title"), 124, 80, LABEL_COLOR);
+        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_bling_title"), 90, 29, LABEL_COLOR);
+        drawCenteredLabel(context, Component.translatable("entity.adorablehamsterpets.hamster.inventory_armor_title"), 142, 29, LABEL_COLOR);
     }
 
     /* ──────────────────────────────────────────────────────────────────────────────
@@ -300,10 +299,10 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
         }
 
         // Draw pencil icon
-        context.blit(PENCIL_ICON, iconX, 0, 0, 0, 8, 8, 8, 8);
+        context.blit(GuiPipeline.TEXTURED, PENCIL_ICON, iconX, 0, 0, 0, 8, 8, 8, 8);
 
         // Draw text
-        context.text(this.font, displayText, textX, 0, 4210752, false);
+        context.text(this.font, displayText, textX, 0, LABEL_COLOR, false);
 
         context.pose().popMatrix();
 
@@ -349,7 +348,7 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
             return;
         }
 
-        context.blit(
+        context.blit(GuiPipeline.TEXTURED,
                 ARMOR_VISIBILITY_CHECKBOX,
                 this.leftPos + ARMOR_VISIBILITY_CHECKBOX_X,
                 this.topPos + ARMOR_VISIBILITY_CHECKBOX_Y,
@@ -361,7 +360,7 @@ public class HamsterInventoryScreen extends AbstractContainerScreen<HamsterInven
                 ARMOR_VISIBILITY_CHECKBOX_SIZE);
 
         if (!hamster.isArmorVisible()) {
-            context.blit(
+            context.blit(GuiPipeline.TEXTURED,
                     ARMOR_VISIBILITY_CHECK_MARK,
                     this.leftPos + ARMOR_VISIBILITY_TOGGLE_X,
                     this.topPos + ARMOR_VISIBILITY_TOGGLE_Y,

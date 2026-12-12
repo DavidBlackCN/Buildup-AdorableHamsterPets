@@ -830,13 +830,13 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
     public void restoreDistressTimers(int knockedOutTimer, int sulkTimer) {
         this.knockedOutTimer = this.isKnockedOut()
-                ? Mth.clamp(
+                ? Math.clamp(
                         knockedOutTimer > 0 ? knockedOutTimer : MAX_DISTRESS_DURATION_TICKS,
                         1,
                         MAX_DISTRESS_DURATION_TICKS)
                 : 0;
         this.sulkTimer = this.isSulking()
-                ? Mth.clamp(
+                ? Math.clamp(
                         sulkTimer > 0 ? sulkTimer : getRandomSulkingDuration(),
                         1,
                         MAX_DISTRESS_DURATION_TICKS)
@@ -1587,7 +1587,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
                     .playSound(
                             null,
                             pos,
-                            SoundEvents.AZALEA_LEAVES_BREAK,
+                            SoundEvents.AZALEA_LEAVES.breakSound().orElseThrow().value(),
                             SoundSource.NEUTRAL,
                             0.7f,
                             1.2f);
@@ -3013,7 +3013,7 @@ public class HamsterEntity extends TamableAnimal implements GeoEntity, Implement
 
             // Clamp between 0.0 and 1.0
             this.clientFallPitchProgress =
-                    Mth.clamp(this.clientFallPitchProgress, 0.0f, 1.0f);
+                    Math.clamp(this.clientFallPitchProgress, 0.0f, 1.0f);
 
             // --- 6. Swim Pitch Interpolation ---
             this.prevClientSwimPitch = this.clientSwimPitch;

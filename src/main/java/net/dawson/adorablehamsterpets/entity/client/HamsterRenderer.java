@@ -38,7 +38,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -372,9 +372,9 @@ public class HamsterRenderer extends GeoEntityRenderer<HamsterEntity, LivingEnti
                     state = hamster.level().getBlockState(hamster.blockPosition().below(2));
                 }
                 if (!state.isAir()) {
-                    SoundType soundType = state.getSoundType();
-                    playSound(hamster, soundType.getStepSound(), state.is(Blocks.GRAVEL) ? 0.06F : 0.1F,
-                            soundType.getPitch() * 1.5F);
+                    BlockSoundSet sounds = state.getSounds(hamster.level());
+                    float volume = state.is(Blocks.GRAVEL) ? 0.06F : 0.1F;
+                    sounds.stepSound().ifPresent(sound -> playSound(hamster, sound.value(), volume, sounds.pitch() * 1.5F));
                 }
             }
             case "hamster_bounce_sound" -> {

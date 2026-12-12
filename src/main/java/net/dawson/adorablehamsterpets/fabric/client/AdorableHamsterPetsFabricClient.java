@@ -16,7 +16,8 @@ import net.dawson.adorablehamsterpets.entity.client.renderer.HamsterTreeSearcher
 import net.dawson.adorablehamsterpets.particles.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -29,10 +30,10 @@ public final class AdorableHamsterPetsFabricClient implements ClientModInitializ
         }
         AdorableHamsterPetsClient.init();
         AdorableHamsterPetsClient.initScreenHandlers();
-        EntityRendererRegistry.register(ModEntities.HAMSTER.get(), HamsterRenderer::new);
-        EntityRendererRegistry.register(ModEntities.HAMSTER_TREE_SEARCHER.get(), HamsterTreeSearcherRenderer::new);
-        EntityRendererRegistry.register(ModEntities.HAMSTER_BLOCK_HIDER.get(), HamsterBlockHiderRenderer::new);
-        EntityRendererRegistry.register(ModEntities.HAMSTER_PROJECTILE.get(), HamsterProjectileRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HAMSTER.get(), HamsterRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HAMSTER_TREE_SEARCHER.get(), HamsterTreeSearcherRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HAMSTER_BLOCK_HIDER.get(), HamsterBlockHiderRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HAMSTER_PROJECTILE.get(), HamsterProjectileRenderer::new);
         AdorableHamsterPetsClient.initBlockEntityRenderers();
 
         // --- Register keybindings for Fabric ---

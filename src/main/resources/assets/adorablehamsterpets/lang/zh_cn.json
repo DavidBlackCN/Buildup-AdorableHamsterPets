@@ -1111,7 +1111,7 @@
   "tooltip.adorablehamsterpets.steamed_green_beans.hint2": "这效果并不长久。什么都是，除了柴米油盐。",
   "tooltip.adorablehamsterpets.sunflower_seeds.hint1": "显然是某些食物的配方。",
   "tooltip.adorablehamsterpets.sunflower_seeds.hint2": "茶余饭后的绝佳零嘴。",
-  "message.adorablehamsterpets.guidebook_unavailable": "请安装 Minecraft 26.3 对应的 Modonomicon 2.15.0 或更高版本以使用手册。",
+  "message.adorablehamsterpets.guidebook_unavailable": "使用手册需要支持 Minecraft 26.4 的 Fabric 版 Modonomicon。",
   "message.adorablehamsterpets.guidebook_not_loaded": "手册数据尚未加载。请确认客户端和服务端均安装 Modonomicon。",
   "book.adorablehamsterpets.entry.guidebook_retrieval.title": "获取手册",
   "book.adorablehamsterpets.entry.guidebook_retrieval.text": "使用 **/ahp give_guidebook** 领取，或用**书**和**黄瓜切片**合成。客户端和服务端都需要安装 Modonomicon。",

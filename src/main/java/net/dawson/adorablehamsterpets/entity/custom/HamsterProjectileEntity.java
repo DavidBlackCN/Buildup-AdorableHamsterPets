@@ -389,7 +389,7 @@ public class HamsterProjectileEntity extends ThrowableProjectile {
         hamster.setPos(impactPos);
 
         // Feedback
-        SoundEvent impactSound = ModSounds.getDynamicBlockSound(hitState);
+        SoundEvent impactSound = ModSounds.getDynamicBlockSound(this.level(), hitState);
         HamsterPhysicsUtil.broadcastImpactSound(hamster, impactSound, 1.2f); // Dynamic block sound based on surface
         HamsterPhysicsUtil.broadcastImpactSound(hamster, SoundEvents.GENERIC_SMALL_FALL, 1.2f); // Armor sound if applicable
 

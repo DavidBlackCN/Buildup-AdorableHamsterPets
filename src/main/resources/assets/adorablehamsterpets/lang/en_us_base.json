@@ -842,7 +842,7 @@
   "tooltip.adorablehamsterpets.armor_visibility.global_override": "The global Armor Visuals setting can still hide all armor.",
   "tooltip.adorablehamsterpets.armor_visibility.globally_disabled": "Armor visuals are currently disabled globally.",
   "effect.adorablehamsterpets.feather_yeeting": "Feather Yeeting",
-  "message.adorablehamsterpets.guidebook_unavailable": "Install Modonomicon 2.15.0 or later for Minecraft 26.3 to use this guidebook.",
+  "message.adorablehamsterpets.guidebook_unavailable": "This guidebook requires a Fabric version of Modonomicon compatible with Minecraft 26.4.",
   "message.adorablehamsterpets.guidebook_not_loaded": "The guidebook data is not loaded. Install Modonomicon on both the client and server.",
   "book.adorablehamsterpets.entry.guidebook_retrieval.title": "Get another guidebook",
   "book.adorablehamsterpets.entry.guidebook_retrieval.text": "Use **/ahp give_guidebook**, or craft a **Book** with **Sliced Cucumber**. The guidebook requires Modonomicon on both the client and server.",

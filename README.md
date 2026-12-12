@@ -1,19 +1,29 @@
-# Fabric 26.3 port ? 3.7.0
+# Fabric 26.4 port · 3.7.0
 
-This Fabric branch includes Redstone Fever and sunlight cures, three Acorn Flutes and Fever Pitch rewards, Acorn Ring protection, reset/fever commands, distress-state rescue updates, and the updated hamster animations. Upstream reference: `bc2dc64309b1ef11ac60d16660ca16f963d99423`.
+This branch ports the Fabric 26.3 fork at `c2698b5` to Minecraft **26.4**. It keeps the same upstream reference, `bc2dc64309b1ef11ac60d16660ca16f963d99423`, including Redstone Fever, the three Acorn Flutes and Acorn Ring protection.
 
-Use Minecraft **26.3**, Java **25**, Fabric Loader **0.19.5**, Fabric API **0.161.0+26.3**, GeckoLib **5.5.7**, Fzzy Config **0.7.7+fix2+26.3**, and Fabric Language Kotlin **1.14.1+kotlin.2.4.20**. Placeholder API is included in the JAR.
+## Installation
 
-- **Modonomicon 2.15.0 for Fabric 26.3 is optional.** Install it on both client and server to enable the guidebook, crafted from a book and sliced cucumber or obtained with `/ahp give_guidebook`. Without it, the mod runs with guidebook acquisition disabled. Patchouli is not required.
-- **Trinkets Updated 4.2.1+26.3 is optional.** Acorn Rings work in the offhand without it, or in its functional hand/ring slot when installed. Accessories integration is not included in this port.
-- The guidebook contains 7 categories, 36 entries and 146 pages. New feature text and command messages include Simplified Chinese. Automatically generated configuration descriptions may still use English.
-- Old Patchouli announcements, automatic book distribution, reading tracking and lectern integration remain deferred. This branch does not claim complete parity with every upstream integration.
+Use Java **25** and Fabric Loader **0.20.1**. Install the following Fabric builds on both the client and the server.
 
-Build with `./gradlew build` (Windows: `.\gradlew.bat build`). The installable artifact is `build/libs/adorablehamsterpets-3.7.0+26.3.jar`; do not install the sources JAR.
+- Fabric API **0.169.3+26.4**
+- [GeckoLib **5.6-alpha-1**](https://modrinth.com/mod/geckolib/version/L2ekeT1K) (alpha)
+- Fzzy Config **0.7.7+26.4**
+- Fabric Language Kotlin **1.14.4+kotlin.2.5.0**
 
-Validation includes policy tests, native resource/guidebook decoding, GeckoLib animation baking and dedicated-server entrypoint probes, with optional dependencies both present and absent. Interactive gameplay is still awaiting manual testing: check fever cure credit after reconnecting, the one-time charged-creeper flute reward, shoulder transfer/save-load, ring equip/unequip/death and new animations/audio. The server probe uses `--initSettings`; it does not simulate a world.
+The mod JAR includes Placeholder API **3.3.0+26.4**. Trinkets Updated **4.3.1+26.4** is optional. Acorn Rings work in the offhand or in a functional hand/ring slot provided by Trinkets.
 
-For development, `runDatagen -PwithModonomicon -PwithTrinkets` enables both optional integrations; plain `runDatagen` checks their absence. Run `build` separately after datagen. See [UPDATE_NOTES.md](UPDATE_NOTES.md) for changes.
+**The guidebook is unavailable until Modonomicon supports Fabric 26.4.** The 26.3 releases crash during initialization on 26.4. Leave them out of your mods folder. Existing guidebook items keep their ID. Crafting, opening and `/ahp give_guidebook` require a compatible Modonomicon build. Patchouli announcements, automatic book distribution, reading tracking and lectern integration remain deferred.
+
+## Build and test
+
+Run `./gradlew build` with JDK 25 (on Windows, `.\gradlew.bat build`). Install `build/libs/adorablehamsterpets-3.7.0+26.4.jar`. The sources JAR is for development.
+
+- `./gradlew runDatagen` checks the command tree, saved data, recipes, advancements and GeckoLib animations. Repeat with `-PwithTrinkets` to include Trinkets. Run `build` separately after regenerating resources.
+- `./gradlew runServer -I tools/server-init-probe.gradle` checks dedicated-server initialization with `--initSettings` without creating a world.
+- `python tools/validate_guidebook.py` checks the 7 categories, 36 entries, 146 pages and translated links. The default build uses the 26.3 Modonomicon API only at compile time. When a compatible release exists, test its codecs with `./gradlew runDatagen -PwithModonomicon=<Modrinth version ID>`.
+
+See [UPDATE_NOTES.md](UPDATE_NOTES.md) for changes.
 
 ---
 

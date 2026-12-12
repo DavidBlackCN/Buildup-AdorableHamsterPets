@@ -1,5 +1,5 @@
 // Boots the dedicated-server entrypoint without creating a world or accepting the EULA.
-// Usage: gradlew runServer -I tools/server-init-probe.gradle [-PwithModonomicon]
+// Usage: gradlew runServer -I tools/server-init-probe.gradle [-PwithTrinkets] [-PwithModonomicon=<version ID>]
 allprojects {
     afterEvaluate {
         extensions.getByName("loom").runs.named("server") {

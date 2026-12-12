@@ -54,8 +54,8 @@ public final class AHPJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         // --- Server-Side Data Providers ---
-        registration.registerBlockDataProvider(HamsterBedComponentProvider.INSTANCE, HamsterBedBlockEntity.class);
-        registration.registerEntityDataProvider(HamsterGeneticsComponentProvider.INSTANCE, HamsterEntity.class);
-        registration.registerEntityDataProvider(HamsterDebugComponentProvider.INSTANCE, HamsterEntity.class);
+        registration.registerBlockDataProvider(HamsterBedDataProvider.INSTANCE, HamsterBedBlockEntity.class);
+        registration.registerEntityDataProvider(HamsterGeneticsDataProvider.INSTANCE, HamsterEntity.class);
+        registration.registerEntityDataProvider(HamsterDebugDataProvider.INSTANCE, HamsterEntity.class);
     }
 }

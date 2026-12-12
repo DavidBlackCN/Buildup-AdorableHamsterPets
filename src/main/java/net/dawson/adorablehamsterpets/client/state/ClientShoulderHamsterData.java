@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -249,7 +248,7 @@ public class ClientShoulderHamsterData {
                 // 2. Combine the acceleration scale with the impact squash.
                 float combinedTargetScale = accelScale - physics.impactSquashFactor;
                 // 3. Clamp the final combined value.
-                float clampedTargetScale = Mth.clamp(combinedTargetScale, 0.65f, 1.25f);
+                float clampedTargetScale = Math.clamp(combinedTargetScale, 0.65f, 1.25f);
                 // 4. Smoothly interpolate towards the final, clamped target.
                 physics.hamsterScaleY = cosineInterpolate(physics.hamsterScaleY, clampedTargetScale, 0.6f);
 

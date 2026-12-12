@@ -157,7 +157,7 @@ public final class HamsterPhysicsUtil {
                     volume = 0.18F - (0.08F * remainingProgress);
                 }
 
-                volume = Mth.clamp(volume, 0.10F, 1.0F);
+                volume = Math.clamp(volume, 0.10F, 1.0F);
 
                 NetworkManager.sendToPlayer(player, new PlayDistantSoundPayload(sound.location(), volume, pitch));
 

@@ -19,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -232,14 +231,14 @@ public class ModPackets {
                         if (player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) { // OP required to modify server config
                             if (payload.isVariance()) {
                                 double current = Configs.AHP_MAIN.geneticVariance.get();
-                                double next = Mth.clamp(current + (payload.increase() ? 0.05 : -0.05), 0.0, 1.0);
+                                double next = Math.clamp(current + (payload.increase() ? 0.05 : -0.05), 0.0, 1.0);
                                 @SuppressWarnings("unchecked")
                                 ValidatedFieldAccessor<Double> accessor = (ValidatedFieldAccessor<Double>) (Object) Configs.AHP_MAIN.geneticVariance;
                                 accessor.adorablehamsterpets$set(next);
                                 player.sendOverlayMessage(Component.translatable("message.adorablehamsterpets.breeding.genetics_visualization.genetic_variance_updated", String.format("%.2f", next)).withStyle(ChatFormatting.WHITE));
                             } else {
                                 double current = Configs.AHP_MAIN.geneticMutationRate.get();
-                                double next = Mth.clamp(current + (payload.increase() ? 0.1 : -0.1), 0.0, 2.0);
+                                double next = Math.clamp(current + (payload.increase() ? 0.1 : -0.1), 0.0, 2.0);
                                 @SuppressWarnings("unchecked")
                                 ValidatedFieldAccessor<Double> accessor = (ValidatedFieldAccessor<Double>) (Object) Configs.AHP_MAIN.geneticMutationRate;
                                 accessor.adorablehamsterpets$set(next);
