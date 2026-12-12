@@ -2,6 +2,7 @@ package net.dawson.adorablehamsterpets.fabric;
 
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.dawson.adorablehamsterpets.AdorableHamsterPets;
+import net.dawson.adorablehamsterpets.config.ConfigDataCache;
 import net.dawson.adorablehamsterpets.config.Configs;
 import net.dawson.adorablehamsterpets.entity.ModEntities;
 import net.dawson.adorablehamsterpets.world.gen.ModEntitySpawns;
@@ -25,6 +26,13 @@ public final class AdorableHamsterPetsFabric implements ModInitializer {
                 Configs.AHP_WORLDGEN.spawnWeight.get(),
                 1,
                 Configs.AHP_WORLDGEN.maxGroupSize.get());
+    }
+
+    // Fabric calls either the client or server entrypoint after all main initializers have registered their content.
+    public static void refreshConfigCache() {
+        if (System.getProperty("fabric-api.datagen") == null) {
+            ConfigDataCache.parseConfig();
+        }
     }
 }
 

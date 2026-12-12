@@ -1,6 +1,6 @@
 # Fabric 26.4 port · 3.7.0
 
-This branch ports the Fabric 26.3 fork at `c2698b5` to Minecraft **26.4**. It keeps the same upstream reference, `bc2dc64309b1ef11ac60d16660ca16f963d99423`, including Redstone Fever, the three Acorn Flutes and Acorn Ring protection.
+This branch ports the Fabric 26.3 fork at `c2698b5` to Minecraft **26.4**. It includes Redstone Fever, the three Acorn Flutes and Acorn Ring protection. Fabric changes are synced through [upstream commit `570e062b`](https://github.com/DawsonBodenhamer/AdorableHamsterPets-Source/commit/570e062ba02fc97b34b1217061b38d86475e2a51), which fixes Tree Heists on oak leaves and branches when Dynamic Trees loads later.
 
 ## Installation
 
